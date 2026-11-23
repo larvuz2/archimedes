@@ -583,7 +583,7 @@ def ocean_height(oc_eval, mw, mwi, x, y):
 
 
 # ----------------------------------------------------------------------------- models
-def build_marlin(name='marlin'):
+def build_marlin(name='marlin', satcom=True):
     """Marlin blockout from the client reference sheet: pod hull, big ducted fan at the stern, V tail on a
     pylon, short sensor mast on top of the duct, single raked hydrofoil strut. Defense grey, no lights.
     Local origin = hull-borne waterline amidships; +X is the bow. Overall length about 7.2 m (under 24 ft)."""
@@ -632,7 +632,15 @@ def build_marlin(name='marlin'):
     # single raked hydrofoil strut + lifting foil
     box(name + '_strut', (0.50, 0.085, 1.56), dark, parent=root, loc=(0.92, 0, -1.02), rot=(0, rad(19.5), 0), bevel=0.02)
     box(name + '_foil', (0.36, 1.55, 0.055), dark, parent=root, loc=(0.64, 0, -1.76), bevel=0.02)
-    return dict(root=root, prop=prop, sensor=sensor, name=name, xs=-2.4, xb=3.2, beam=2.2, length=7.2)
+    if satcom:  # v6: flat satcom (Starlink-style) panel on the forward deck, where C2's tasking comes in
+        X0 = 2.05
+        top = lambda x: 0.175 + 0.525 * (math.sin(math.acos(min(1.0, ((x - 0.4) / 2.8) ** (1 / 0.62)))) ** 0.8) * (1 - 0.22 * ((x - 0.4) / 2.8) ** 2.2)
+        z0, slope = top(X0), (top(X0 + 0.15) - top(X0 - 0.15)) / 0.3
+        piv = empty(name + '_satpiv', root, (X0, 0.0, z0 + 0.025), (0, -math.atan(slope), 0))
+        box(name + '_satcom', (0.52, 0.58, 0.035), M('satcom_panel', (0.58, 0.60, 0.62), rough=0.35, ir=0.38), parent=piv, bevel=0.012)
+        box(name + '_satbase', (0.36, 0.40, 0.03), dark, parent=piv, loc=(0, 0, -0.025))
+    return dict(root=root, prop=prop, sensor=sensor, name=name, xs=-2.4, xb=3.2, beam=2.2, length=7.2,
+                satcom=(X0, 0.0, top(X0) + 0.06) if satcom else None)
 
 
 FOIL_RIDE = 1.2  # how far the hull rises when foil-borne (hull bottom ~0.85 m clear of the water)
@@ -2277,7 +2285,236 @@ class ShotProp(Shot):
                     setup_world=self.setup_world, wake_anim={'uw_flow': lambda t: -S_flow(t) * 0.35})
 
 
-SHOTS = {s.id: s for s in (Shot01, Shot03, Shot06, Shot07, Shot09, Shot10, Shot10H, Shot06B, ShotVector, ShotSensor, ShotFan, ShotStrut, ShotTop, ShotFront, ShotIsolate, ShotPass, ShotNet, ShotFouled, ShotHold, ShotProp)}
+# ============================================================================= v6 · client updates (Nov 23)
+class ShotSatcom(Shot):
+    """v6 · 02-2 Marlin waits: C2 · MISSION INCOMING. Close on the flat satcom panel on the forward deck, the duct and the
+    sensor mast behind it; the comms coming down to it are drawn in the edit (tracked point 'panel')."""
+    id = 'c1'
+    duration = 2.5
+    ocean = dict(wave_scale=0.8, choppiness=0.6, wind=13.0, repeat=3, alignment=0.7, smallest=0.9, seed=3)
+    moon = dict(az=-35.0, el=16.0, strength=2.8, disc=False, ambient=1.2, fill=(150.0, 35.0, 0.5))
+    exposure = 0.95
+
+    def build(self):
+        m = build_marlin()
+        m['state'] = lambda t: dict(x=0.0, y=0.0, heading=0.0, follow=1.0, foil=0.0, roll=rad(1.0) * wobble(t, 2, (0.21, 0.37, 0.6)),
+                                    prop_angle=t * 1.2, sensor_angle=rad(20) + 0.1 * t)
+        m['wake'] = dict(strength=0.0, w0=1.0, side=0.0)
+        P = m['satcom']
+
+        def camera(t, state, f):
+            z = state['marlin'][f]['z']
+            k = smooth(t / self.duration)
+            pos = vlerp((4.9, 4.4, z + 2.0), (4.3, 3.8, z + 1.85), k)  # off the port bow, a little above the deck, pushing in
+            return pos, (0.6, 0.0, z + 1.0), 32.0, rad(0.4) * wobble(t, 3, (0.15, 0.28, 0.4))
+
+        def panel(t, st_, f):
+            s_ = st_['marlin'][f]
+            return (s_['x'] + P[0], s_['y'] + P[1], s_['z'] + P[2])
+        return dict(vessels=[m], camera=camera, focus=lambda t: (0.0, 0.0), cam_clearance=0.45, tracks=dict(panel=panel))
+
+
+class HeroWorld:
+    """v6 · 06 Stop, one continuous shot: the lead Marlin is already ahead of the go-fast on its line; on authorization it fires
+    the V-net back from its stern, the legs land in a V around the boat's line, the boat swerves hard into the near leg,
+    the props foul, and it bogs down and slews to a stop."""
+    AHEAD = 55.0  # the lead Marlin, ahead on the same line
+    TF = 2.3  # net fires (shot time)
+    LEG_L, LEG_W = 50.0, 14.0
+    T_SWERVE = 3.3
+    N = 36
+    DT = 1 / 240
+
+    def __init__(self):
+        self.A = (VG5 * self.TF + self.AHEAD - 2.4, 0.0)
+        ex = self.A[0] - self.LEG_L
+        self.E = {1: (ex, self.LEG_W), -1: (ex, -self.LEG_W)}
+        self.t_foul = None
+        self._integrate(None)
+        ax, ay = self.A
+        exx, ey = self.E[-1]
+        side = lambda px, py: (exx - ax) * (py - ay) - (ey - ay) * (px - ax)
+        prev = None
+        for i, (x, y, hd) in enumerate(self.path):
+            t = i * self.DT
+            sx, sy = x - 6.3 * math.cos(hd), y - 6.3 * math.sin(hd)
+            sd = side(sx, sy)
+            if prev is not None and t > self.T_SWERVE and (sd > 0) != (prev > 0):
+                self.t_foul = t
+                break
+            prev = sd
+        assert self.t_foul is not None, 'the boat never crosses the leg'
+        self._integrate(self.t_foul)
+        x, y, hd = self.pose(self.t_foul)
+        sx, sy = x - 6.3 * math.cos(hd), y - 6.3 * math.sin(hd)
+        self.s_hit = clamp(((sx - ax) * (exx - ax) + (sy - ay) * (ey - ay)) / ((exx - ax) ** 2 + (ey - ay) ** 2))
+
+    def hd(self, t, tf):
+        a = -rad(40) * smooth(ramp(t, self.T_SWERVE, self.T_SWERVE + 0.55))
+        return a - (rad(30) * smooth(ramp(t, tf, tf + 1.7)) if tf is not None else 0.0)
+
+    def speed(self, t, tf):
+        return VG5 if tf is None or t < tf else VG5 * math.exp(-(t - tf) / 0.5)
+
+    def _integrate(self, tf, T=10.0):
+        x = y = 0.0
+        self.path = []
+        for i in range(int(T / self.DT) + 2):
+            t = i * self.DT
+            hd = self.hd(t, tf)
+            self.path.append((x, y, hd))
+            v = self.speed(t, tf)
+            x += v * math.cos(hd) * self.DT
+            y += v * math.sin(hd) * self.DT
+
+    def pose(self, t):
+        return self.path[min(len(self.path) - 1, max(0, int(round(t / self.DT))))]
+
+    def stern(self, t):
+        x, y, hd = self.pose(t)
+        return x - 6.5 * math.cos(hd), y - 6.5 * math.sin(hd)
+
+    def lead_xy(self, t):
+        """Ahead on the boat's line; after firing it accelerates away and peels off to port."""
+        d = max(0.0, t - self.TF)
+        return VG5 * t + self.AHEAD + 3.0 * d * d, 7.0 * max(0.0, d - 0.35) ** 1.5
+
+    def leg(self, s, t, h):
+        """Positions and visibility of one leg: in the launcher, flying, then lying on the sea (slipping under the hull
+        where the boat runs over it, and dragged along by the fouled props)."""
+        ax, ay = self.A
+        ex, ey = self.E[s]
+        x, y, hd = self.pose(t)
+        c, sn = math.cos(hd), math.sin(hd)
+        stx, sty = self.stern(t)
+        pull = smooth(ramp(t, self.t_foul, self.t_foul + 0.12)) if s == -1 else 0.0
+        lx0 = self.lead_xy(self.TF)[0] - 0.6
+        pts, sc = [], []
+        for i in range(self.N):
+            u = i / (self.N - 1)
+            qx, qy = ax + (ex - ax) * u, ay + (ey - ay) * u
+            if t < self.TF:
+                lx, ly = self.lead_xy(t)
+                pts.append((lx - 0.6, ly + s * 0.75, 0.9))
+                sc.append(0.0)
+                continue
+            k = clamp((t - self.TF) / (0.28 + 1.0 * u))
+            if k < 1.0:
+                e_ = 1 - (1 - k) ** 2
+                px, py = lerp(lx0, qx, e_), lerp(s * 0.75, qy, e_)
+                pts.append((px, py, lerp(0.9, h(px, py) + 0.04, k) + 4 * (1.0 + 4.0 * u) * k * (1 - k)))
+                sc.append(min(1.0, 0.25 + (t - self.TF) / 0.15))
+                continue
+            px, py = qx, qy
+            if pull > 0:
+                w = math.exp(-((u - self.s_hit) / 0.07) ** 2) * pull
+                px, py = lerp(px, stx, w), lerp(py, sty, w)
+            bx, by = (px - x) * c + (py - y) * sn, -(px - x) * sn + (py - y) * c
+            under = smooth(ramp(1.6 - abs(by), 0.0, 0.3)) * smooth(ramp(6.3 - abs(bx), 0.0, 0.5))
+            pts.append((px, py, h(px, py) + 0.04 - 0.65 * under))
+            sc.append(1.0)
+        return pts, sc
+
+
+class ShotHero(Shot):
+    """v6 · 06 Stop (0:38-0:46), the hero shot and climax, from shot 11's high side view and without a cut: the lead Marlin
+    is already in front; after authorization it fires the V-net back from its stern; two legs land in a V around the boat's
+    line; the go-fast swerves hard to dodge, runs into a leg, the props foul, the engines bog, it slews to a stop. The flank
+    Marlin settles hull-borne at standoff."""
+    id = 'z1'
+    duration = 8.3
+    ocean = dict(wave_scale=0.9, choppiness=1.05, wind=9.5, repeat=3, seed=5)
+    moon = dict(az=100.0, el=13.0, strength=2.5, disc=False, ambient=1.2, fill=(-60.0, 35.0, 0.5))
+    exposure = 1.0
+
+    def build(self):
+        W = HeroWorld()
+        tf = W.t_foul
+        self.W = W
+        gf = build_gofast()
+        gofast_sheets(gf)
+        base = gofast_state(v=VG5)
+
+        def gst(t):
+            x, y, hd = W.pose(t)
+            b = base(t)
+            k = smooth(ramp(t, tf, tf + 0.55))
+            drop = math.sin(math.pi * ramp(t, tf, tf + 0.9))
+            turn = math.sin(math.pi * ramp(t, W.T_SWERVE - 0.1, tf + 0.3))
+            return dict(x=x, y=y, heading=hd, follow=lerp(0.45, 1.0, k), dz=lerp(b['dz'], -0.06, k),
+                        pitch=lerp(b['pitch'], 0.0, k) - rad(3.2) * drop, roll=lerp(b['roll'], 0.0, k) + rad(9) * turn * (1 - k) + rad(3) * drop * math.sin(9 * (t - tf)))
+        gf['state'] = gst
+        gf['wake'] = dict(strength=1.0, w0=1.25, side=1.0, wake_len=110.0)
+        lead = add_launcher(build_marlin('marlin'))
+        fx = lambda t: W.lead_xy(t)[0]
+        fy = lambda t: W.lead_xy(t)[1]
+
+        def lst(t):
+            rate = (path_heading(fx, fy, t + 0.1) - path_heading(fx, fy, t - 0.1)) / 0.2
+            return dict(x=fx(t), y=fy(t), heading=path_heading(fx, fy, t), follow=0.0, foil=1.0, pitch=rad(0.5),
+                        roll=clamp(-rate * 0.16, -rad(13), rad(13)), dz=0.02 * wobble(t, 3), prop_angle=t * 95.0)
+        lead['state'] = lst
+        lead['wake'] = dict(strength=1.0, w0=0.3, side=0.0, wake_len=40.0)
+        flank = build_marlin('marlin2')
+
+        def fst(t):
+            bx = W.pose(t)[0]
+            k = smooth(ramp(t, tf + 0.4, tf + 2.2))  # off the foil as the boat stops
+            return dict(x=bx - 12.0, y=30.0, heading=0.0, follow=k * 0.9, foil=1.0 - k, pitch=rad(0.5) * (1 - k) + rad(1.0) * k,
+                        roll=rad(1.0) * wobble(t, 12) * k, prop_angle=t * lerp(95.0, 40.0, k), dz=0.02 * wobble(t, 4) * (1 - k))
+        flank['state'] = fst
+        flank['wake'] = dict(strength=1.0, w0=0.35, side=0.0, wake_len=60.0)
+        wake_anim = {'wake_strength_gofast': lambda t: lerp(1.0, 0.35, smooth(ramp(t, tf, tf + 2.2))),
+                     'wake_side_gofast': lambda t: 1.0 - smooth(ramp(t, tf, tf + 0.9)),
+                     'sheet_strength_gofast': lambda t: 1.0 - smooth(ramp(t, tf - 0.05, tf + 0.6)),
+                     'wake_w0_marlin2': lambda t: lerp(0.35, 1.1, smooth(ramp(t, tf + 0.6, tf + 2.2))),
+                     'wake_side_marlin2': lambda t: smooth(ramp(t, tf + 0.8, tf + 2.2)),
+                     'wake_strength_marlin2': lambda t: lerp(1.0, 0.6, smooth(ramp(t, tf + 1.0, tf + 3.0)))}
+        ems = gofast_spray(frames=(1, int(tf * FPS) + 3), density=1.0)
+        ems.append(marlin_plume('marlin'))
+        ems.append(marlin_plume('marlin2', frames=(1, int((tf + 1.2) * FPS))))
+        e = spray_emitter('foul_burst', (int(tf * FPS) + 1, int(tf * FPS) + 14), 5000, life=0.6, vel_normal=4.0, inherit=0.3, size=0.07, rand=2.0, quad=(1.2, 1.4))
+        e['place'] = lambda t, state, f: ((W.stern(t)[0], W.stern(t)[1], 0.1), (0, rad(-30), W.pose(t)[2]))
+        ems.append(e)
+        A, E = W.A, W.E
+        deformers = []
+        for s in (1, -1):
+            ob, L = rope_mesh(f'net_leg{s}', W.N)
+
+            def fn(t, state, f, h, s=s, L=L):
+                pts, sc = W.leg(s, t, h)
+                return rope_coords(L, pts, sc)
+            deformers.append(dict(ob=ob, fn=fn))
+            e = spray_emitter(f'netpuff{s}', (int(W.TF * FPS) + 1, int(W.TF * FPS) + 4), 1600, life=0.45, vel_normal=6.5, inherit=0.5, size=0.09, rand=1.5, quad=(0.4, 0.4))
+            e['on_sea'] = False
+            e['place'] = (lambda t, state, f, s=s: ((state['marlin'][f]['x'] - 0.9, state['marlin'][f]['y'] + s * 0.8, state['marlin'][f]['z'] + 0.9),
+                                                    (rad(-s * 45), rad(-60), 0.0)))
+            ems.append(e)
+            for j, u in enumerate((0.25, 0.55, 0.85)):
+                tl = W.TF + 0.28 + 1.0 * u
+                e = spray_emitter(f'netslap{s}{j}', (int(tl * FPS) + 1, int(tl * FPS) + 3), 900, life=0.5, vel_normal=3.0, inherit=0.0, size=0.07, rand=1.8, quad=(3.0, 0.5))
+                e['place'] = (lambda t, state, f, s=s, u=u: ((A[0] + (E[s][0] - A[0]) * u, A[1] + (E[s][1] - A[1]) * u, 0.05),
+                                                             (0.0, 0.0, math.atan2(E[s][1] - A[1], E[s][0] - A[0]))))
+                ems.append(e)
+        CX = (0.0, 2.3, 3.6, 5.4, 8.3)
+        CV = (27.0, 58.0, 66.0, 70.0, 71.5)
+
+        def camera(t, state, f):
+            cx = catmull(CX, CV, t)
+            pos = (cx + 0.05 * wobble(t, 1), -56.0, 16.0 + 0.05 * wobble(t, 2))
+            return pos, (cx + 2.0, -4.0, 0.0), 26.0, rad(0.3) * wobble(t, 9, (0.3, 0.7, 1.5))
+        tracks = dict(toi=lambda t, s_, f: (s_['gofast'][f]['x'], s_['gofast'][f]['y'], 1.0),
+                      stern=lambda t, s_, f: (W.stern(t)[0], W.stern(t)[1], 0.3),
+                      marlin=lambda t, s_, f: (s_['marlin'][f]['x'], s_['marlin'][f]['y'], s_['marlin'][f]['z'] + 1.2),
+                      marlin2=lambda t, s_, f: (s_['marlin2'][f]['x'], s_['marlin2'][f]['y'], s_['marlin2'][f]['z'] + 1.2),
+                      apex=lambda t, s_, f: (A[0], A[1], 0.0))
+        print('hero: fire', W.TF, 'foul', round(tf, 3), 's_hit', round(W.s_hit, 3), 'stop pose', [round(v, 1) for v in W.pose(8.3)], 'apex', [round(v, 1) for v in A],
+              flush=True)
+        return dict(vessels=[gf, lead, flank], emitters=ems, deformers=deformers, camera=camera, focus=lambda t: (catmull(CX, CV, t) + 2.0, 0.0),
+                    cam_clearance=1.0, wake_anim=wake_anim, tracks=tracks)
+
+
+SHOTS = {s.id: s for s in (Shot01, Shot03, Shot06, Shot07, Shot09, Shot10, Shot10H, Shot06B, ShotVector, ShotSensor, ShotFan, ShotStrut, ShotTop, ShotFront, ShotIsolate, ShotPass, ShotNet, ShotFouled, ShotHold, ShotProp, ShotSatcom, ShotHero)}
 
 if __name__ == '__main__':
     argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]

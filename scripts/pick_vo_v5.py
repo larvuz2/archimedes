@@ -22,8 +22,15 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 VO = ROOT / 'public/audio/v5/vo'
 LINES = {'l1a': 'tasked', 'l1b': 'the nearest two close', 'l1ab': 'tasked the nearest two close', 'l1c': 'fifty miles in thirty minutes',
          'l2': 'put eyes on', 'l3': 'and stop it dead in the water', 'l4': 'until partners arrive', 'l5a': 'intercept', 'l5b': 'surveil',
-         'l5c': 'stop', 'l6': 'marlin'}
-FITS = {'l1ab': 3.35, 'l5a': 1.22, 'l5b': 1.22, 'l5c': 1.3}  # seconds available on the beat grid (one word every two beats)
+         'l5c': 'stop', 'l6': 'marlin',
+         # v6: the v4.0 script with the client's changes (23 Nov)
+         'v01': 'a boat is running dark for the coast', 'v02': 'marlin is already out there', 'v03': 'waiting', 'v04': 'always ready',
+         'v05': 'it receives the mission', 'v06': 'the nearest marlins vector in', 'v07': 'fifty miles in thirty minutes',
+         'v08': 'they close on the contact', 'v09': 'and they stay on it', 'v10': 'until authorization arrives',
+         'v11': 'sprint', 'v12': 'shadow', 'v13': 'stop', 'v14': 'marlin'}
+FITS = {'l1ab': 3.35, 'l5a': 1.22, 'l5b': 1.22, 'l5c': 1.3,  # seconds available on the beat grid (one word every two beats)
+        'v01': 4.1, 'v02': 2.75, 'v03': 1.7, 'v05': 4.0, 'v06': 2.65, 'v07': 2.9, 'v08': 2.2, 'v09': 2.7, 'v10': 2.7,
+        'v11': 2.0, 'v12': 2.0, 'v13': 2.0}  # v6 (v4.0 timeline)
 NUM = {'50': 'fifty', '30': 'thirty', '2': 'two', 'too': 'two', 'to': 'two'}
 ISSUES = ("This is one line of a voice-over for a product film. Listen for problems only. Answer on separate lines: WORDS: exactly what is said / "
           "GLITCH: yes/no (clicks, warble, robotic or synthetic artefacts, cut-off syllables) / SHOUTING: yes/no (yelling or screaming, not just "
@@ -52,7 +59,7 @@ if __name__ == '__main__':
     args = [a for a in sys.argv[1:] if a != '--deep']
     if args:
         VO = pathlib.Path(args[0]).resolve()
-    takes = sorted((VO / 'takes').glob('l*_*.wav'))
+    takes = sorted(p for p in (VO / 'takes').glob('*_*.wav') if p.stem.rsplit('_', 1)[0] in LINES)
     words = transcribe([str(p) for p in takes])
     with ThreadPoolExecutor(6) as ex:
         issues = dict(zip(takes, ex.map(check, takes)))

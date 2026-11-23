@@ -6,6 +6,7 @@ import {MarlinV3} from './v3/MarlinV3';
 import {V3} from './v3/timeline';
 import {MarlinV4} from './v4/MarlinV4';
 import {MarlinV5} from './v5/MarlinV5';
+import {MarlinV6} from './v6/MarlinV6';
 import {V5} from './v5/timeline';
 import {V4} from './v4/timeline';
 import {ThreeSmokeTest} from './shots/ThreeSmokeTest';
@@ -13,8 +14,9 @@ import {VIDEO} from './theme';
 
 export const RemotionRoot: React.FC = () => (
   <>
-    {/* Current cut: Animatic v5.1 (Storyboard V7: Intercept. Surveil. Stop.), 24 fps, two narrator options */}
-    <Composition id="Marlin" component={MarlinV5} durationInFrames={60 * V5.fps} {...V5}
+    {/* Current cut: Animatic v6.0 (client updates of 23 Nov on the v4.0 film: Sprint. Shadow. Stop.), 24 fps */}
+    <Composition id="Marlin" component={MarlinV6} durationInFrames={60 * V5.fps} {...V5} defaultProps={{slate: true}} />
+    <Composition id="MarlinA" component={MarlinV5} durationInFrames={60 * V5.fps} {...V5}
       defaultProps={{slate: true, audio: 'audio/v5/mix.flac', version: 'ANIMATIC v5.1 · A'}} />
     <Composition id="MarlinB" component={MarlinV5} durationInFrames={60 * V5.fps} {...V5}
       defaultProps={{slate: true, audio: 'audio/v5/mix_deep.flac', version: 'ANIMATIC v5.2 · B'}} />

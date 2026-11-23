@@ -14,3 +14,5 @@ public/audio/v5/*.wav
 public/audio/v5/candidates/
 public/audio/v5/vo/takes/
 public/audio/v5/vo_deep/*/takes/
+public/audio/v6/*.wav
+public/audio/v6/vo/takes/

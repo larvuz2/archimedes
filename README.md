@@ -15,7 +15,19 @@ npm run render:draft  # half-res 60s draft -> out/marlin-draft.mp4
 npm run render        # full 1920x1080 30fps -> out/marlin.mp4
 ```
 
-## Animatic v5.2 B (Storyboard V7): current
+## Animatic v6.0 (client updates of 23 Nov): current
+
+`review/marlin-animatic-v6.0.mp4`. This is the v4.0 film with every change from the client's document `docs/reference/archimedesVideo_Updates.docx`:
+- new lines: "It receives the mission", "They close on the contact", "Until authorization arrives", "Sprint. Shadow. Stop."
+- 02-2 "C2 · MISSION INCOMING" with a satcom panel on the hull
+- 03 Task with no label
+- 04 Close: shortened, with no three-Marlins-together shots
+- 05 Shadow
+- 06 Stop as one continuous hero shot from shot 11's view
+
+It uses the option B narrator. Line-by-line checklist: `docs/v6-client-updates.md`. Edit: `src/v6/` (composition `Marlin`). Sound: `scripts/build_audio_v6.py`. New 3D shots: `blender/render_v6.sh` (c1, z1).
+
+## Animatic v5.2 B (Storyboard V7)
 
 `review/marlin-animatic-v5.2-B.mp4`: option B (deep narrator) with a full sound pass in which the audio never drops out. Composition `MarlinB`, mix `public/audio/v5/mix_deep.flac`
 (`/opt/venv-audio/bin/python scripts/build_audio_v5.py --vo public/audio/v5/vo_deep/Clyde --tag deep`). See the top of `docs/v5-storyboard-v7.md`.
