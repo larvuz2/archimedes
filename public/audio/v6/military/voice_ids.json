@@ -1,0 +1,22 @@
+{
+ "marine": {
+  "voice_id": "voice_01a22003bd037c72ae00d5b334908a1f_02cda26dbd4f45df_1f7201b34cf59247dd25695ab9198dc0",
+  "prompt": "A battle-hardened US Marine drill instructor in his fifties. Deep, gravelly, rough voice; hard, barked, clipped commands; tough, aggressive and completely in control. American accent.",
+  "model": "fal-ai/minimax/voice-design -> fal-ai/minimax/speech-02-hd"
+ },
+ "operator": {
+  "voice_id": "voice_01a22003bd487812b7b42dc96d14a016_f90dbbaf058c763c_a50289fbec5fdb16d104d496fa2bc1f5",
+  "prompt": "A special forces team leader in his forties on a mission. Low, raspy, gritty voice; calm, cold and lethal; short clipped military radio cadence. American accent.",
+  "model": "fal-ai/minimax/voice-design -> fal-ai/minimax/speech-02-hd"
+ },
+ "gunny": {
+  "voice_id": "voice_01a22021e49b72918839c9198fb27417_9df8634d5b291056_3c9f585aa437338ff35988918249e36a",
+  "prompt": "A tough Marine gunnery sergeant in his forties. Hard, gritty, punchy voice with a low growl; fast, clipped delivery; intense and controlled, never shouting. American accent.",
+  "model": "fal-ai/minimax/voice-design -> fal-ai/minimax/speech-02-hd"
+ },
+ "captain": {
+  "voice_id": "voice_01a22021e4477f3185dc6ed5ef62b0f1_09743db22d54f555_7f9ef7653b6c6918d9bbca5fd584ae0b",
+  "prompt": "A grizzled US Navy commanding officer in his sixties. Very deep, rough, gravelly, weathered voice; slow and heavy with absolute authority; every word sounds like an order. American accent.",
+  "model": "fal-ai/minimax/voice-design -> fal-ai/minimax/speech-02-hd"
+ }
+}

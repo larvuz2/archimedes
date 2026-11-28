@@ -38,7 +38,7 @@ ISSUES = ("This is one line of a voice-over for a product film. Listen for probl
 
 
 def norm(s):
-    w = re.sub(r"[^a-z0-9 ]", ' ', s.lower()).split()
+    w = re.sub(r"[^a-z0-9 ]", ' ', s.lower().replace("'", '')).split()  # Marlin's = Marlins
     return ' '.join(NUM.get(x, x) for x in w)
 
 
