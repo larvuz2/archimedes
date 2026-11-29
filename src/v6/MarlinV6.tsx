@@ -1,10 +1,13 @@
-import React from 'react';
+import React, {createContext, useContext} from 'react';
 import {AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, random, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import '../components/Fonts';
 import {colors, fonts} from '../theme';
 import {Map, contactAt, partnerAt, type Camera} from './Map6';
 import {CONTACT_V4, DISCLAIMER_V4, HERO, HITS, K, SECTIONS, VERSION, VO, fk, tk} from './timeline';
 import tracksC1 from '../../public/blender/shotc1.tracks.json';
+// v6.1+: what differs between cuts of this edit (the version label, the mix, and which plate plays the opening go-fast shot)
+type Opts = {version: string; audio: string; opening: string};
+const OptsCtx = createContext<Opts>({version: VERSION, audio: 'audio/v6/mix.flac', opening: 'shot01'});
 import tracksZ1 from '../../public/blender/shotz1.tracks.json';
 import tracks10 from '../../public/blender/shot10.tracks.json';
 import tracks10h from '../../public/blender/shot10h.tracks.json';
@@ -55,7 +58,7 @@ const Clip: React.FC<ClipProps> = ({src, from = 0, z = [1.02, 1.07], o = [0.5, 0
   const filter = `${ir ? 'grayscale(1) contrast(1.15) brightness(1.05) ' : ''}${dim !== 1 ? `brightness(${dim})` : ''}`.trim() || undefined;
   return (
     <AbsoluteFill style={{background: '#000', overflow: 'hidden'}}>
-      <OffthreadVideo src={staticFile(`blender/${src}.mp4`)} trimBefore={from} muted
+      <OffthreadVideo src={staticFile(src.includes('/') ? src : `blender/${src}.mp4`)} trimBefore={from} muted
         style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${zoom})`, transformOrigin: `${o[0] * 100}% ${o[1] * 100}%`, filter}} />
       {ir ? <IRFinish /> : (
         <>
@@ -412,7 +415,7 @@ const Slate: React.FC = () => {
     <AbsoluteFill style={{pointerEvents: 'none'}}>
       <div style={{position: 'absolute', top: 28, right: 32, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 8}}>
         <div style={{...chip, display: 'flex', alignItems: 'center', gap: 10, fontSize: 20, fontWeight: 500}}>
-          <span style={{width: 10, height: 10, borderRadius: 5, background: colors.threat, display: 'inline-block'}} />{VERSION}
+          <span style={{width: 10, height: 10, borderRadius: 5, background: colors.threat, display: 'inline-block'}} />{useContext(OptsCtx).version}
         </div>
         <div style={{...chip, fontSize: 15, padding: '6px 12px'}}>{sec.n} · {sec.name.toUpperCase()}</div>
       </div>
@@ -444,14 +447,22 @@ const camCover = (t: number): Camera => {
   return {cx: c.x + 200 + (960 - c.x - 200) * k, cy: c.y + 40 + (540 - c.y - 40) * k, k: 1.7 - 0.7 * k};
 };
 
+// v6.1: the opening go-fast cuts can play a photoreal plate (Seedance 2.5, same camera and timing as the Blender plate)
+// (photo: a reframe used only with the photoreal plate, whose boat sits a little higher in frame than the previz boat)
+type Frame = {z?: [number, number]; o?: [number, number]};
+const Opening: React.FC<{from: number; z: [number, number]; o: [number, number]; photo?: Frame}> = ({photo, ...p}) => {
+  const src = useContext(OptsCtx).opening;
+  return <Clip src={src} {...p} {...(src !== 'shot01' ? photo : {})} />;
+};
+
 // ---------- the cut ----------
 type Cut = [k0: number, k1: number, el: React.ReactNode, name: string];
 const map = (k0: number, camera: (t: number) => Camera) => <Map start={fk(k0) / 24} camera={camera} />;
 const CUTS: Cut[] = [
   // 01 · The Boat: same as v4.0
-  [0, 4, <Clip src="shot01" from={0} z={[1.04, 1.1]} o={[0.5, 0.55]} />, 'go-fast: bow and spray'],
-  [4, 6, <Clip src="shot01" from={52} z={[1.2, 1.3]} o={[0.2, 0.4]} />, 'go-fast: the crew'],
-  [6, 8, <Clip src="shot01" from={66} z={[1.7, 1.9]} o={[0.16, 0.36]} />, 'go-fast: punch in'],
+  [0, 4, <Opening from={0} z={[1.04, 1.1]} o={[0.5, 0.55]} />, 'go-fast: bow and spray'],
+  [4, 6, <Opening from={52} z={[1.2, 1.3]} o={[0.2, 0.4]} photo={{o: [0.24, 0.1]}} />, 'go-fast: the crew'],
+  [6, 8, <Opening from={66} z={[1.7, 1.9]} o={[0.16, 0.36]} />, 'go-fast: punch in'],
   // 02-1 · Marlin Waits: same as v4.0
   [8, 12, <Clip src="shot06" from={0} z={[1.0, 1.07]} o={[0.62, 0.56]} />, 'Marlin on station, wide'],
   [12, 16, <Clip src="shot06b" from={0} z={[1.0, 1.06]} o={[0.5, 0.45]} />, 'predator close-up'],
@@ -536,7 +547,11 @@ const useHit = () => {
   return {flash, dx, dy};
 };
 
-export const MarlinV6: React.FC<{slate?: boolean}> = ({slate = true}) => {
+export const MarlinV6: React.FC<{slate?: boolean} & Partial<Opts>> = ({slate = true, version = VERSION, audio = 'audio/v6/mix.flac', opening = 'shot01'}) => (
+  <OptsCtx.Provider value={{version, audio, opening}}><MarlinV6Cut slate={slate} /></OptsCtx.Provider>
+);
+
+const MarlinV6Cut: React.FC<{slate: boolean}> = ({slate}) => {
   const frame = useCurrentFrame();
   const {durationInFrames} = useVideoConfig();
   const {flash, dx, dy} = useHit();
@@ -554,7 +569,7 @@ export const MarlinV6: React.FC<{slate?: boolean}> = ({slate = true}) => {
       </AbsoluteFill>
       <AbsoluteFill style={{background: '#fff', opacity: flash}} />
       {/* sound: score + designed effects + narrator on the same beat grid, mixed and mastered by scripts/build_audio_v4.py */}
-      <Audio src={staticFile('audio/v6/mix.flac')} />
+      <Audio src={staticFile(useContext(OptsCtx).audio)} />
       {slate && <Slate />}
     </AbsoluteFill>
   );

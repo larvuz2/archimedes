@@ -1,0 +1,20 @@
+{
+ "endpoint": "bytedance/seedance-2.5/us/reference-to-video",
+ "request": {
+  "prompt": "Live-action remake of @Video1. @Video1 is a rough grey 3D previz: copy ONLY its camera (position, lens, height just above the water, path, speed and timing), its composition and the motion of the boat and the sea, frame for frame, as one continuous 4-second shot with no cuts. Everything you see must become real, filmed footage; nothing may keep a CG, previz, plastic or mannequin look. The camera skims just above the water along the boat's side at its speed, drifting from the bow wave back to the crew. The moon itself stays out of frame, as in @Video1; only its glittering path on the water is seen.\n\nThe boat is the go-fast in @Image1, real and full scale. The flat grey hull becomes a real fiberglass go-fast hull: dark gunmetal gelcoat, scuffed and wet, glistening in the moonlight, with the bow slamming through the chop. The white boxes become real cargo: black and dark-olive tarp-wrapped bales lashed down with ropes and cargo straps, soaked and shining. The grey figures become three real men: weathered smugglers in dark waterproof jackets, hoods and beanies, faces in shadow, hunched low and bracing against the spray as the boat pounds the waves. The white streaks become real spray: sheets of white water, foam, mist and droplets thrown off the hull, backlit by the moon. The sea is real, heavy ocean water. The boat runs at full speed at night with no lights.\n\nLOOK (locked for every shot in this film): Night on the open ocean under a bright moon. Moonlight is the only key light: cool silver-blue, hard and directional, coming from where the moon is in the reference, laying a bright glittering moon path across the water. No artificial lights anywhere on the boats; they run dark. Clear night sky with a few faint stars and a thin haze on the horizon. Colour: a cool steel-blue and deep-navy palette, desaturated, with inky near-black shadows that still hold detail, and bright silver specular highlights on wet hulls, spray and wave crests. No warm tones, except a faint amber glow of a distant coastline when the coast is in view. Sea: dark and heavy, a 1-2 metre wind-driven chop with white water and backlit spray. Camera: shot on an ARRI Alexa 35 with spherical prime lenses, a natural high-dynamic-range low-light exposure, fine organic film grain, 180-degree-shutter motion blur and a subtle vignette. Real-world documentary and military realism: not stylized, not CGI, not a video game, no lens flares, no bloom.\n\nAUDIO: NO MUSIC. Only real, diegetic sound effects: the roar of high-revving outboard engines, the hull slamming through the chop, rushing water, spray and wind. NO MUSIC, no score, no voices, no dialogue, no narration.\n\nNo text, no captions, no logos, no watermarks.",
+  "video_urls": [
+   "https://v3b.fal.media/files/b/0ab47218/J-xZ2IKGqsJkP_Mnzwplr_shot01.mp4"
+  ],
+  "image_urls": [
+   "https://v3b.fal.media/files/b/0ab47219/MmBHLEHHA-iBoZBHagQ3p_a01.jpg"
+  ],
+  "resolution": "1080p",
+  "generate_audio": true,
+  "bitrate_mode": "high",
+  "task": "reference",
+  "duration": "4",
+  "aspect_ratio": "16:9"
+ },
+ "seed": 1752584877,
+ "seconds": 154
+}

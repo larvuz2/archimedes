@@ -15,7 +15,15 @@ npm run render:draft  # half-res 60s draft -> out/marlin-draft.mp4
 npm run render        # full 1920x1080 30fps -> out/marlin.mp4
 ```
 
-## Animatic v6.0 (client updates of 23 Nov): current
+## Animatic v6.1: current
+
+`review/marlin-animatic-v6.1.mp4` is v6.0 with two changes:
+- **Narrator:** Voice 1, the Drill Instructor, which the client chose from `docs/v6-voice-options.md`.
+- **Opening shot:** a first photoreal test. Shot 01 (the go-fast) is regenerated with Seedance 2.5, using the Blender plate and the boat image as references. All other shots are still Blender.
+
+Notes: `docs/v61-notes.md`. Locked lighting and colour description for future photoreal shots: `docs/look-bible.md`. Composition: `Marlin` (v6.0 is `MarlinV60`).
+
+## Animatic v6.0 (client updates of 23 Nov)
 
 `review/marlin-animatic-v6.0.mp4`. This is the v4.0 film with every change from the client's document `docs/reference/archimedesVideo_Updates.docx`:
 - new lines: "It receives the mission", "They close on the contact", "Until authorization arrives", "Sprint. Shadow. Stop."

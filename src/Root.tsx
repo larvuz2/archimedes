@@ -14,8 +14,11 @@ import {VIDEO} from './theme';
 
 export const RemotionRoot: React.FC = () => (
   <>
-    {/* Current cut: Animatic v6.0 (client updates of 23 Nov on the v4.0 film: Sprint. Shadow. Stop.), 24 fps */}
-    <Composition id="Marlin" component={MarlinV6} durationInFrames={60 * V5.fps} {...V5} defaultProps={{slate: true}} />
+    {/* Current cut: Animatic v6.1 = v6.0 with the Drill Instructor narrator and a photoreal opening shot (Seedance 2.5), 24 fps */}
+    <Composition id="Marlin" component={MarlinV6} durationInFrames={60 * V5.fps} {...V5}
+      defaultProps={{slate: true, version: 'ANIMATIC v6.1', audio: 'audio/v61/mix.flac', opening: 'seedance/shot01_photoreal.mp4'}} />
+    {/* Animatic v6.0 (client updates of 23 Nov on the v4.0 film: Sprint. Shadow. Stop.) */}
+    <Composition id="MarlinV60" component={MarlinV6} durationInFrames={60 * V5.fps} {...V5} defaultProps={{slate: true}} />
     <Composition id="MarlinA" component={MarlinV5} durationInFrames={60 * V5.fps} {...V5}
       defaultProps={{slate: true, audio: 'audio/v5/mix.flac', version: 'ANIMATIC v5.1 · A'}} />
     <Composition id="MarlinB" component={MarlinV5} durationInFrames={60 * V5.fps} {...V5}

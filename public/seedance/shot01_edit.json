@@ -1,0 +1,18 @@
+{
+ "endpoint": "bytedance/seedance-2.5/us/reference-to-video",
+ "request": {
+  "prompt": "@Video1 is a grey, untextured 3D previz of the opening shot. Turn it into photorealistic live-action footage. Keep everything else exactly the same, frame for frame: the same camera position, lens, framing, camera movement and timing; the same duration; the same boat position, scale, heading and speed; the same waves, bow wave, spray and moon reflection. It is one continuous shot: no cuts, no new camera angles, nothing added or removed. The camera skims just above the water along the boat's side at its speed, drifting from the bow wave back to the crew.\n\n@Image1 is the boat. Give the boat its real-world look: a matte dark-gunmetal hull with a wet sheen, black tarp-wrapped cargo bales strapped down in a row along the deck, outboard engines at the stern, and three crew in dark clothing and beanies crouched low near the stern. Keep the boat's silhouette and proportions from @Video1. It is a smuggling go-fast running at full speed at night with no lights.\n\nLOOK (locked for every shot in this film): Night on the open ocean under a bright moon. Moonlight is the only key light: cool silver-blue, hard and directional, coming from where the moon is in the reference, laying a bright glittering moon path across the water. No artificial lights anywhere on the boats; they run dark. Clear night sky with a few faint stars and a thin haze on the horizon. Colour: a cool steel-blue and deep-navy palette, desaturated, with inky near-black shadows that still hold detail, and bright silver specular highlights on wet hulls, spray and wave crests. No warm tones, except a faint amber glow of a distant coastline when the coast is in view. Sea: dark and heavy, a 1-2 metre wind-driven chop with white water and backlit spray. Camera: shot on an ARRI Alexa 35 with spherical prime lenses, a natural high-dynamic-range low-light exposure, fine organic film grain, 180-degree-shutter motion blur and a subtle vignette. Real-world documentary and military realism: not stylized, not CGI, not a video game, no lens flares, no bloom.\n\nAUDIO: NO MUSIC. Only real, diegetic sound effects: the roar of high-revving outboard engines, the hull slamming through the chop, rushing water, spray and wind. NO MUSIC, no score, no voices, no dialogue, no narration.\n\nNo text, no captions, no logos, no watermarks.",
+  "video_urls": [
+   "https://v3b.fal.media/files/b/0ab471c6/MQiYHUEZLHHvgq8lvXfs6_shot01.mp4"
+  ],
+  "image_urls": [
+   "https://v3b.fal.media/files/b/0ab471c6/EoU0nMaW2updhLz92Gcke_a01.jpg"
+  ],
+  "resolution": "1080p",
+  "generate_audio": true,
+  "bitrate_mode": "high",
+  "task": "editing"
+ },
+ "seed": 1605141020,
+ "seconds": 174
+}
