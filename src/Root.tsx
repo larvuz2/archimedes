@@ -14,12 +14,19 @@ import {VIDEO} from './theme';
 
 const PHOTO_V62 = {shot01: 'seedance/shot01_photoreal.mp4', shot06: 'seedance/shot06_photoreal.mp4',
   shot06b: 'seedance/shot06b_photoreal.mp4', shotc1: 'seedance/shotc1_photoreal.mp4'};
+// v6.3 adds 03 Task: the fan (shotf1) and the strut (shotk1). shot07 (the lift onto the foil) stays Blender: four Seedance
+// rounds kept reproducing its previz spray (docs/v63-notes.md). shotk1 also appears later (04 Close, the finale); those cuts
+// stay Blender until their section is converted.
+const PHOTO_V63 = {...PHOTO_V62, shotf1: 'seedance/shotf1_photoreal.mp4', shotk1: 'seedance/shotk1_photoreal.mp4'};
 
 export const RemotionRoot: React.FC = () => (
   <>
-    {/* Current cut: Animatic v6.2 = v6.0 with the approved Drill Instructor narration and photoreal plates (Seedance 2.5) for
-        0:00-0:14 (01 The Boat, 02 Marlin Waits, C2 Mission Incoming), 24 fps */}
+    {/* Current cut: Animatic v6.3 = v6.0 with the approved Drill Instructor narration and photoreal plates (Seedance 2.5) for
+        0:00-0:21 (01 The Boat, 02 Marlin Waits, C2 Mission Incoming, 03 Task), 24 fps */}
     <Composition id="Marlin" component={MarlinV6} durationInFrames={60 * V5.fps} {...V5}
+      defaultProps={{slate: true, version: 'ANIMATIC v6.3', audio: 'audio/v61/mix.flac', photo: PHOTO_V63}} />
+    {/* Animatic v6.2: photoreal 0:00-0:14 */}
+    <Composition id="MarlinV62" component={MarlinV6} durationInFrames={60 * V5.fps} {...V5}
       defaultProps={{slate: true, version: 'ANIMATIC v6.2', audio: 'audio/v61/mix.flac', photo: PHOTO_V62}} />
     {/* Animatic v6.1: the photoreal opening shot only (the v6.1 file was rendered before the narration was re-matched) */}
     <Composition id="MarlinV61" component={MarlinV6} durationInFrames={60 * V5.fps} {...V5}

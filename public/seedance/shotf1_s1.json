@@ -1,0 +1,20 @@
+{
+ "endpoint": "bytedance/seedance-2.5/us/reference-to-video",
+ "request": {
+  "prompt": "Live-action remake of @Video1. @Video1 is a rough grey 3D previz: copy ONLY its camera (position, lens, height, path, speed and timing), its composition and the motion of the vessel and the sea, frame for frame, as one continuous 4-second shot with no cuts. Everything you see must become real, filmed footage; nothing may keep a CG, previz, plastic or toy look.\n\nThe vessel is Marlin, the uncrewed surface vessel in @Image1. @Image1 is a product reference sheet: match its design, proportions and parts exactly (the long, low, rounded hull; the large ring-shaped duct at the stern with a three-bladed propeller inside; the short mast with a crossbar and a thin antenna on top of the duct; the swept tail fin), and do not show the sheet itself, its labels or its grey background. Make it a real, full-size vessel: a matte dark-grey composite hull with a wet sheen, fine panel lines and salt spray marks, a satin-grey duct and propeller, no markings and no lights. There is no one on board.\n\nClose shot on Marlin's stern: the ring-shaped duct and its three-bladed propeller fill the frame as in @Video1. The propeller starts from rest and spins up fast until the blades blur, and a burst of white spray and mist is thrown off the stern into the moonlight as the vessel starts to move. The camera moves exactly as in @Video1.\n\nLOOK (locked for every shot in this film): Night on the open ocean under a bright moon. Moonlight is the only key light: cool silver-blue, hard and directional, coming from where the moon is in the reference, laying a bright glittering moon path across the water. No artificial lights anywhere on the boats; they run dark. Clear night sky with a few faint stars and a thin haze on the horizon. Colour: a cool steel-blue and deep-navy palette, desaturated, with inky near-black shadows that still hold detail, and bright silver specular highlights on wet hulls, spray and wave crests. No warm tones, except a faint amber glow of a distant coastline when the coast is in view. Sea: dark and heavy, a 1-2 metre wind-driven chop with white water and backlit spray. Camera: shot on an ARRI Alexa 35 with spherical prime lenses, a natural high-dynamic-range low-light exposure, fine organic film grain, 180-degree-shutter motion blur and a subtle vignette. Real-world documentary and military realism: not stylized, not CGI, not a video game, no lens flares, no bloom.\n\nAUDIO: NO MUSIC. Only real, diegetic sound: the rising whine of Marlin's electric ducted fan, rushing water, spray hissing off the hull and the foil, wind. NO MUSIC, no score, no voices, no dialogue, no narration.\n\nNo text, no captions, no logos, no watermarks.",
+  "video_urls": [
+   "https://v3b.fal.media/files/b/0ab476fe/y8G18yWehOZCNy6xo7QPr_shotf1_4s.mp4"
+  ],
+  "image_urls": [
+   "https://v3b.fal.media/files/b/0ab476fb/o8RRhudDEPvmMmShw87yj_marlin-reference-sheet-gray.jpg"
+  ],
+  "resolution": "1080p",
+  "generate_audio": true,
+  "bitrate_mode": "high",
+  "task": "reference",
+  "duration": "4",
+  "aspect_ratio": "16:9"
+ },
+ "seed": 1358366772,
+ "seconds": 108
+}

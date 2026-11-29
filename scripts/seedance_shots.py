@@ -3,11 +3,14 @@ round 2): Seedance 2.5 reference-to-video, the Blender plate as @Video1 (camera,
 reference as @Image1, a prompt that names every previz element and its live-action counterpart, the locked look block from
 docs/look-bible.md word for word, NO MUSIC, no text.
 
-Seedance makes 4 to 30 s. A plate shorter than 4 s is slowed to exactly 4.0 s for the model (motion-interpolated), and the
-result is sped back to the plate's exact length and frame count (scripts/seedance_shots.py --conform), so the edit's
+Seedance makes 4 to 30 s, in whole seconds. A plate shorter than that is slowed to the model's length (4.0 s, or the next whole
+second; motion-interpolated), and the result is sped back to the plate's exact length and frame count (scripts/seedance_shots.py --conform), so the edit's
 in-points, punch-ins and tracked overlays still line up.
 
   python3 scripts/seedance_shots.py gen shot06 shot06b shotc1        # 2 seeds each -> public/seedance/<shot>_s<n>.mp4/.json
+  python3 scripts/seedance_shots.py gen --seeds 3,4 shotf1 shot07 shotk1   # a second round, kept beside the first
+  python3 scripts/seedance_shots.py gen --seeds 5,6 --soft shot07 shotk1   # round 3: softened references
+  python3 scripts/seedance_shots.py gen --seeds 7 --edit shot07           # round 4: the editing task
   python3 scripts/seedance_shots.py conform shot06 s1                 # -> public/seedance/<shot>_photoreal.mp4 (+ .wav)
 """
 import json, os, pathlib, subprocess, sys, time, urllib.request
@@ -22,8 +25,8 @@ SEEDS = 2
 
 COMMON = ("Live-action remake of @Video1. @Video1 is a rough grey 3D previz: copy ONLY its camera (position, lens, height, path, "
           "speed and timing), its composition and the motion of the vessel and the sea, frame for frame, as one continuous "
-          "4-second shot with no cuts. Everything you see must become real, filmed footage; nothing may keep a CG, previz, plastic "
-          "or toy look.")
+          "{secs}-second shot with no cuts. Everything you see must become real, filmed footage; nothing may keep a CG, previz, "
+          "plastic or toy look.")
 MARLIN_TXT = ("The vessel is Marlin, the uncrewed surface vessel in @Image1. @Image1 is a product reference sheet: match its design, "
               "proportions and parts exactly (the long, low, rounded hull; the large ring-shaped duct at the stern with a "
               "three-bladed propeller inside; the short mast with a crossbar and a thin antenna on top of the duct; the swept tail "
@@ -32,7 +35,23 @@ MARLIN_TXT = ("The vessel is Marlin, the uncrewed surface vessel in @Image1. @Im
               "no markings and no lights. There is no one on board.")
 AUDIO = ("AUDIO: NO MUSIC. Only real, diegetic sound: water lapping against the hull, the slow slosh of the swell, light wind over "
          "the open sea. NO MUSIC, no score, no voices, no dialogue, no narration.")
-SHOTS = {  # shot -> (plate frames used by the edit, shot description)
+AUDIO_RUN = ("AUDIO: NO MUSIC. Only real, diegetic sound: the rising whine of Marlin's electric ducted fan, rushing water, spray "
+             "hissing off the hull and the foil, wind. NO MUSIC, no score, no voices, no dialogue, no narration.")
+# Round 2 for shots dominated by previz spray (03 Task): a photoreal Marlin frame as @Image2, so the model has a real-world
+# target (as the go-fast photo was for shot 01) instead of only the CG reference sheet.
+PHOTO_REF = {'shotf1': ROOT / 'public/frames/v2/a07.jpg', 'shot07': ROOT / 'public/frames/v2/a07.jpg', 'shotk1': ROOT / 'public/frames/v2/a09.jpg'}
+PHOTO_TXT = ("@Image2 is a photograph of the real Marlin at sea at night. Match its photographic realism: real wet surfaces, real "
+             "heavy water, real white water and spray. The finished shot must look like @Image2, not like @Video1. The white "
+             "streaks and specks in @Video1 are placeholder particles: replace them with real water, thick sheets of white water, "
+             "foam, mist and droplets, backlit by the moon.")
+# Round 3 for plates whose previz spray the model keeps copying (shot07, shotk1): the reference is softened (Gaussian blur),
+# so it can carry only camera, composition and motion, and every detail has to come from the photographs.
+SOFT = {'shot07': 5, 'shotk1': 4}
+SOFT_TXT = ("@Video1 is deliberately soft and blurred: take ONLY the camera, composition, timing and motion from it, and create every "
+            "detail (the vessel, the water, the white water and spray) sharp and photographic, from @Image1 and @Image2.")
+FOIL = ("Under the hull, Marlin has a single thin, swept hydrofoil strut (as in @Image1); when it is up to speed the hull lifts "
+        "clear of the water and only the strut cuts the surface.")
+SHOTS = {  # shot -> (name, shot description[, audio])
     'shot06': ('Marlin on station, wide', "Wide shot. Marlin floats low and still on the open ocean at night, hull-borne, on "
                "station and waiting: no wake, the propeller idle. The camera slowly closes in exactly as in @Video1. The moon is in "
                "the sky as in @Video1, laying its glittering path across the water beside the vessel."),
@@ -43,11 +62,33 @@ SHOTS = {  # shot -> (plate frames used by the edit, shot description)
                "its bow, the camera drifting slowly exactly as in @Video1. On the forward deck, exactly where it is in @Video1, "
                "sits a flat, square, light-grey satellite communications panel (a Starlink-style flat antenna) mounted flush on "
                "the deck. The duct and propeller rise behind it. Marlin floats still, waiting."),
+    # 03 Task (0:14-0:21)
+    'shotf1': ('The fan comes alive', "Close shot on Marlin's stern for the whole shot (the camera stays close and never pulls back): the ring-shaped duct and its three-bladed propeller fill the "
+               "frame as in @Video1. The propeller starts from rest and spins up fast until the blades blur, and a burst of white "
+               "spray and mist is thrown off the stern into the moonlight as the vessel starts to move. The camera moves exactly as "
+               "in @Video1.", AUDIO_RUN),
+    'shot07': ('Lift onto the foil', "Marlin starts at rest on the dark sea, then accelerates hard: white water and spray burst from "
+               "the stern, the hull rises clear of the water onto its hydrofoil, and it runs fast out of frame to the right, leaving a "
+               "long white wake across the moon path, all exactly as in @Video1. The camera moves exactly as in @Video1. " + FOIL,
+               AUDIO_RUN),
+    'shotk1': ('The strut slicing the surface', "Very low tracking shot just above the water, beside Marlin as it flies at high "
+               "speed: the hull is lifted clear of the water above the camera and only the thin, swept hydrofoil strut slices "
+               "through the surface, throwing a fan of white spray, exactly as in @Video1. The duct shows above the hull, and the "
+               "moon path glitters on the water behind. " + FOIL, AUDIO_RUN),
 }
 
 
-def prompt(shot):
-    return '\n\n'.join([COMMON, MARLIN_TXT, SHOTS[shot][1], LOOK, AUDIO, CLEAN])
+def prompt(shot, soft=False):
+    _, n = plate_info(shot)
+    audio = SHOTS[shot][2] if len(SHOTS[shot]) > 2 else AUDIO
+    parts = ([COMMON.format(secs=target(n) // 24)] + ([SOFT_TXT] if soft and shot in SOFT else []) + [MARLIN_TXT]
+             + ([PHOTO_TXT] if shot in PHOTO_REF else []) + [SHOTS[shot][1], LOOK, audio, CLEAN])
+    return '\n\n'.join(parts)
+
+
+def target(n):
+    """Frames the model makes for a plate of n frames: at least 4 s, in whole seconds."""
+    return max(96, 24 * -(-n // 24))
 
 
 def plate_info(shot):
@@ -57,23 +98,29 @@ def plate_info(shot):
     return p, n
 
 
-def reference(shot):
-    """The plate at exactly 4.0 s (96 frames at 24 fps): slowed with motion interpolation when it is shorter."""
+def reference(shot, soft=False):
+    """The plate at the model's length (target frames at 24 fps): slowed with motion interpolation when it is shorter."""
     p, n = plate_info(shot)
-    out = OUT / 'refs' / f'{shot}_4s.mp4'
+    T = target(n)
+    out = OUT / 'refs' / f'{shot}_{T // 24}s{"_soft" if soft else ""}.mp4'
     out.parent.mkdir(parents=True, exist_ok=True)
-    f = 95 / (n - 1)  # first and last plate frames land on output frames 0 and 95
-    vf = (f'setpts={f:.6f}*PTS,minterpolate=fps=24:mi_mode=mci:mc_mode=aobmc:vsbmc=1,tpad=stop_mode=clone:stop=2,trim=end_frame=96,setpts=N/24/TB'
-          if n < 96 else 'trim=end_frame=96,setpts=N/24/TB')
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(p), '-vf', vf, '-frames:v', '96', '-fps_mode', 'passthrough', '-an', '-c:v', 'libx264', '-crf', '14',
+    f = (T - 1) / (n - 1)  # first and last plate frames land on output frames 0 and T-1
+    vf = (f'setpts={f:.6f}*PTS,minterpolate=fps=24:mi_mode=mci:mc_mode=aobmc:vsbmc=1,tpad=stop_mode=clone:stop=8,trim=end_frame={T},setpts=N/24/TB'
+          if n < T else f'trim=end_frame={T},setpts=N/24/TB')
+    if soft:
+        vf += f',gblur=sigma={SOFT[shot]}'
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(p), '-vf', vf, '-frames:v', str(T), '-fps_mode', 'passthrough', '-an', '-c:v', 'libx264', '-crf', '14',
                     '-pix_fmt', 'yuv420p', str(out)], check=True)
     return out
 
 
 def run(job):
-    shot, s, refs = job
-    body = dict(prompt=prompt(shot), video_urls=[refs[shot]], image_urls=[refs['marlin']], resolution='1080p', generate_audio=True,
-                bitrate_mode='high', task='reference', duration='4', aspect_ratio='16:9')
+    shot, s, refs, soft = job
+    images = [refs['marlin']] + ([refs[f'photo_{shot}']] if f'photo_{shot}' in refs else [])
+    task = (dict(task='editing') if soft == 'edit' else
+            dict(task='reference', duration=str(target(plate_info(shot)[1]) // 24), aspect_ratio='16:9'))
+    body = dict(prompt=prompt(shot, soft is True), video_urls=[refs[shot]], image_urls=images, resolution='1080p', generate_audio=True,
+                bitrate_mode='high', **task)
     req = urllib.request.Request(f'https://queue.fal.run/{ENDPOINT}', data=json.dumps(body).encode(), headers={**key(), 'Content-Type': 'application/json'})
     sub = json.load(urllib.request.urlopen(req, timeout=120))
     t0 = time.time()
@@ -94,9 +141,10 @@ def conform(shot, take):
     """Back to the plate's exact length and frame count; H.264 for the edit; the model's audio kept aside."""
     src = OUT / f'{shot}_{take}.mp4'
     _, n = plate_info(shot)
-    k = (n - 1) / 95  # the inverse of reference(): output frame 95 -> plate frame n-1
+    T = target(n)
+    k = (n - 1) / (T - 1)  # the inverse of reference(): output frame T-1 -> plate frame n-1
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(src), '-an', '-vf',
-                    f'trim=end_frame=96,setpts={k:.6f}*PTS,fps=24:round=near,tpad=stop_mode=clone:stop=2,trim=end_frame={n},setpts=N/24/TB',
+                    f'trim=end_frame={T},setpts={k:.6f}*PTS,fps=24:round=near,tpad=stop_mode=clone:stop=8,trim=end_frame={n},setpts=N/24/TB',
                     '-frames:v', str(n), '-fps_mode', 'passthrough', '-c:v', 'libx264', '-crf', '14', '-preset', 'slow',
                     '-pix_fmt', 'yuv420p', '-movflags', '+faststart', str(OUT / f'{shot}_photoreal.mp4')], check=True)
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(src), '-vn', '-ac', '2', '-ar', '48000', str(OUT / f'{shot}_photoreal.wav')], check=True)
@@ -110,10 +158,19 @@ if __name__ == '__main__':
     if cmd == 'conform':
         conform(args[0], args[1])
         sys.exit()
+    seeds = range(1, SEEDS + 1)
+    if args and args[0] == '--seeds':  # e.g. --seeds 3,4 for a second round without overwriting the first
+        seeds, args = [int(x) for x in args[1].split(',')], args[2:]
+    soft = bool(args) and args[0] == '--soft'  # round 3: softened references for the plates listed in SOFT
+    args = args[1:] if soft else args
+    edit = bool(args) and args[0] == '--edit'  # round 4: the 'editing' task restyles the plate itself (length follows the plate)
+    args = args[1:] if edit else args
     refs = {'marlin': upload(MARLIN, 'image/jpeg')}
     for shot in args:
-        refs[shot] = upload(reference(shot), 'video/mp4')
+        refs[shot] = upload(reference(shot, soft and shot in SOFT), 'video/mp4')
+        if shot in PHOTO_REF:
+            refs[f'photo_{shot}'] = upload(PHOTO_REF[shot], 'image/jpeg')
     print('uploaded references', flush=True)
     with ThreadPoolExecutor(6) as ex:
-        for shot, s, st in ex.map(run, [(shot, s, refs) for shot in args for s in range(1, SEEDS + 1)]):
+        for shot, s, st in ex.map(run, [(shot, s, refs, 'edit' if edit else soft) for shot in args for s in seeds]):
             print(shot, s, st, flush=True)

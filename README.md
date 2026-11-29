@@ -15,15 +15,23 @@ npm run render:draft  # half-res 60s draft -> out/marlin-draft.mp4
 npm run render        # full 1920x1080 30fps -> out/marlin.mp4
 ```
 
-## Animatic v6.2: current
+## Animatic v6.3: current
 
-`review/marlin-animatic-v6.2.mp4` is v6.0 with two changes:
+`review/marlin-animatic-v6.3.mp4` is v6.0 with two changes:
 - **Narration:** the approved Drill Instructor read, used throughout.
-- **Photoreal plates for 0:00–0:14:** shot 01 (the go-fast), shot06 and shot06b (Marlin on station) and shotc1 (the satcom panel). They were made with Seedance 2.5, using the Blender plates and the reference images, and they keep the same camera, timing and frame count. Every later shot is still Blender.
+- **Photoreal plates (Seedance 2.5) for 0:00–0:21:**
+  - the go-fast
+  - Marlin on station, the close-ups and the satcom panel
+  - in 03 Task, the fan spinning up and the strut slicing the water
 
-Notes: `docs/v62-notes.md` and `docs/v61-notes.md`. Locked lighting and colour description: `docs/look-bible.md`. Next shots: `scripts/seedance_shots.py`.
+  The lift onto the foil (`shot07`) and everything after 0:21 are still Blender.
 
-Compositions: `Marlin` is v6.2, `MarlinV61` is v6.1, and `MarlinV60` is v6.0.
+Notes:
+- Each version: `docs/v63-notes.md`, `docs/v62-notes.md`, `docs/v61-notes.md`.
+- Locked lighting and colour description: `docs/look-bible.md`.
+- Converting the next shots: `scripts/seedance_shots.py`.
+
+Compositions: `Marlin` is v6.3, `MarlinV62` is v6.2, `MarlinV61` is v6.1, and `MarlinV60` is v6.0.
 
 ## Animatic v6.0 (client updates of 23 Nov)
 

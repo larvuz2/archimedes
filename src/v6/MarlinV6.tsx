@@ -477,12 +477,12 @@ const CUTS: Cut[] = [
   // 03 · Task: no label (01 DETECT removed)
   [24, 26, map(24, camTag), 'display: contact tagged'],
   [26, 28, map(26, camNearest), 'display: the nearest Marlins tasked'],
-  [28, 30, <Clip src="shotf1" from={8} z={[1.0, 1.09]} o={[0.5, 0.5]} />, 'fan comes alive'],
+  [28, 30, <Plate src="shotf1" from={8} z={[1.0, 1.09]} o={[0.5, 0.5]} />, 'fan comes alive'],
   [30, 32, map(30, camVectors), 'display: vectors'],
-  [32, 33, <Clip src="shot07" from={26} z={[1.3, 1.36]} o={[0.3, 0.55]} />, 'lift: spray'],
-  [33, 34, <Clip src="shot07" from={46} z={[1.0, 1.05]} o={[0.4, 0.6]} />, 'lift: onto the foil'],
-  [34, 35, <Clip src="shot07" from={62} z={[1.0, 1.06]} o={[0.55, 0.6]} />, 'lift: pass'],
-  [35, 36, <Clip src="shotk1" from={6} z={[1.0, 1.08]} o={[0.5, 0.6]} />, 'strut slicing the surface'],
+  [32, 33, <Plate src="shot07" from={26} z={[1.3, 1.36]} o={[0.3, 0.55]} />, 'lift: spray'],
+  [33, 34, <Plate src="shot07" from={46} z={[1.0, 1.05]} o={[0.4, 0.6]} />, 'lift: onto the foil'],
+  [34, 35, <Plate src="shot07" from={62} z={[1.0, 1.06]} o={[0.55, 0.6]} />, 'lift: pass'],
+  [35, 36, <Plate src="shotk1" from={6} z={[1.0, 1.08]} o={[0.5, 0.6]} />, 'strut slicing the surface'],
   // 04 · Close: shortened by two beats; no shots of three Marlins travelling together; 01 SPRINT
   [36, 38, <Clip src="shot09" from={30} z={[1.0, 1.06]} o={[0.45, 0.55]} />, 'the run'],
   [38, 39, <Clip src="shotr2" from={12} z={[1.1, 1.2]} o={[0.52, 0.6]} />, 'head-on'],

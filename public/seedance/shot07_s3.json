@@ -1,0 +1,21 @@
+{
+ "endpoint": "bytedance/seedance-2.5/us/reference-to-video",
+ "request": {
+  "prompt": "Live-action remake of @Video1. @Video1 is a rough grey 3D previz: copy ONLY its camera (position, lens, height, path, speed and timing), its composition and the motion of the vessel and the sea, frame for frame, as one continuous 5-second shot with no cuts. Everything you see must become real, filmed footage; nothing may keep a CG, previz, plastic or toy look.\n\nThe vessel is Marlin, the uncrewed surface vessel in @Image1. @Image1 is a product reference sheet: match its design, proportions and parts exactly (the long, low, rounded hull; the large ring-shaped duct at the stern with a three-bladed propeller inside; the short mast with a crossbar and a thin antenna on top of the duct; the swept tail fin), and do not show the sheet itself, its labels or its grey background. Make it a real, full-size vessel: a matte dark-grey composite hull with a wet sheen, fine panel lines and salt spray marks, a satin-grey duct and propeller, no markings and no lights. There is no one on board.\n\n@Image2 is a photograph of the real Marlin at sea at night. Match its photographic realism: real wet surfaces, real heavy water, real white water and spray. The finished shot must look like @Image2, not like @Video1. The white streaks and specks in @Video1 are placeholder particles: replace them with real water, thick sheets of white water, foam, mist and droplets, backlit by the moon.\n\nMarlin starts at rest on the dark sea, then accelerates hard: white water and spray burst from the stern, the hull rises clear of the water onto its hydrofoil, and it runs fast out of frame to the right, leaving a long white wake across the moon path, all exactly as in @Video1. The camera moves exactly as in @Video1. Under the hull, Marlin has a single thin, swept hydrofoil strut (as in @Image1); when it is up to speed the hull lifts clear of the water and only the strut cuts the surface.\n\nLOOK (locked for every shot in this film): Night on the open ocean under a bright moon. Moonlight is the only key light: cool silver-blue, hard and directional, coming from where the moon is in the reference, laying a bright glittering moon path across the water. No artificial lights anywhere on the boats; they run dark. Clear night sky with a few faint stars and a thin haze on the horizon. Colour: a cool steel-blue and deep-navy palette, desaturated, with inky near-black shadows that still hold detail, and bright silver specular highlights on wet hulls, spray and wave crests. No warm tones, except a faint amber glow of a distant coastline when the coast is in view. Sea: dark and heavy, a 1-2 metre wind-driven chop with white water and backlit spray. Camera: shot on an ARRI Alexa 35 with spherical prime lenses, a natural high-dynamic-range low-light exposure, fine organic film grain, 180-degree-shutter motion blur and a subtle vignette. Real-world documentary and military realism: not stylized, not CGI, not a video game, no lens flares, no bloom.\n\nAUDIO: NO MUSIC. Only real, diegetic sound: the rising whine of Marlin's electric ducted fan, rushing water, spray hissing off the hull and the foil, wind. NO MUSIC, no score, no voices, no dialogue, no narration.\n\nNo text, no captions, no logos, no watermarks.",
+  "video_urls": [
+   "https://v3b.fal.media/files/b/0ab4771f/yuFApXY78MgH6DWMgHJOz_shot07_5s.mp4"
+  ],
+  "image_urls": [
+   "https://v3b.fal.media/files/b/0ab4771b/3qAycXoOJ80ow73dKFVgo_marlin-reference-sheet-gray.jpg",
+   "https://v3b.fal.media/files/b/0ab4771f/O3DXeHu1yD92zui69OkdV_a07.jpg"
+  ],
+  "resolution": "1080p",
+  "generate_audio": true,
+  "bitrate_mode": "high",
+  "task": "reference",
+  "duration": "5",
+  "aspect_ratio": "16:9"
+ },
+ "seed": 1832646602,
+ "seconds": 153
+}
