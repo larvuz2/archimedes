@@ -16,6 +16,8 @@ LOOK (locked for every shot in this film): Night on the open ocean under a brigh
   
   In the previz the hull is a low, open boat with no T-top. Generated shots keep the hull silhouette from the previz plate and take the materials, cargo and crew from the image.
 
+- **Marlin:** `public/assets/models/marlin-reference-sheet-gray.jpg`. This is the defense-gray version of the client's AI reference sheet, and it's what the Blender model follows. The prompt asks for the sheet's design exactly: long, low, rounded hull; ring duct with a three-bladed propeller; mast with a crossbar and antenna; swept tail fin. It also asks for a real, full-size vessel: matte dark-grey composite, wet sheen, no markings, no lights, nobody on board. The satcom panel is a flat, square, light-grey Starlink-style antenna flush on the forward deck. It's described in text, not shown as a reference image: the client's image of it carries an annotation.
+
 ## Rules for every generation
 
 - Use the Blender plate as the video reference. Match its camera position, lens, framing, movement and timing frame for frame, and its exact duration.

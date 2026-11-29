@@ -12,11 +12,18 @@ import {V4} from './v4/timeline';
 import {ThreeSmokeTest} from './shots/ThreeSmokeTest';
 import {VIDEO} from './theme';
 
+const PHOTO_V62 = {shot01: 'seedance/shot01_photoreal.mp4', shot06: 'seedance/shot06_photoreal.mp4',
+  shot06b: 'seedance/shot06b_photoreal.mp4', shotc1: 'seedance/shotc1_photoreal.mp4'};
+
 export const RemotionRoot: React.FC = () => (
   <>
-    {/* Current cut: Animatic v6.1 = v6.0 with the Drill Instructor narrator and a photoreal opening shot (Seedance 2.5), 24 fps */}
+    {/* Current cut: Animatic v6.2 = v6.0 with the approved Drill Instructor narration and photoreal plates (Seedance 2.5) for
+        0:00-0:14 (01 The Boat, 02 Marlin Waits, C2 Mission Incoming), 24 fps */}
     <Composition id="Marlin" component={MarlinV6} durationInFrames={60 * V5.fps} {...V5}
-      defaultProps={{slate: true, version: 'ANIMATIC v6.1', audio: 'audio/v61/mix.flac', opening: 'seedance/shot01_photoreal.mp4'}} />
+      defaultProps={{slate: true, version: 'ANIMATIC v6.2', audio: 'audio/v61/mix.flac', photo: PHOTO_V62}} />
+    {/* Animatic v6.1: the photoreal opening shot only (the v6.1 file was rendered before the narration was re-matched) */}
+    <Composition id="MarlinV61" component={MarlinV6} durationInFrames={60 * V5.fps} {...V5}
+      defaultProps={{slate: true, version: 'ANIMATIC v6.1', audio: 'audio/v61/mix.flac', photo: {shot01: 'seedance/shot01_photoreal.mp4'}}} />
     {/* Animatic v6.0 (client updates of 23 Nov on the v4.0 film: Sprint. Shadow. Stop.) */}
     <Composition id="MarlinV60" component={MarlinV6} durationInFrames={60 * V5.fps} {...V5} defaultProps={{slate: true}} />
     <Composition id="MarlinA" component={MarlinV5} durationInFrames={60 * V5.fps} {...V5}

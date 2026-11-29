@@ -5,9 +5,10 @@ import {colors, fonts} from '../theme';
 import {Map, contactAt, partnerAt, type Camera} from './Map6';
 import {CONTACT_V4, DISCLAIMER_V4, HERO, HITS, K, SECTIONS, VERSION, VO, fk, tk} from './timeline';
 import tracksC1 from '../../public/blender/shotc1.tracks.json';
-// v6.1+: what differs between cuts of this edit (the version label, the mix, and which plate plays the opening go-fast shot)
-type Opts = {version: string; audio: string; opening: string};
-const OptsCtx = createContext<Opts>({version: VERSION, audio: 'audio/v6/mix.flac', opening: 'shot01'});
+// v6.1+: what differs between cuts of this edit: the version label, the mix, and which Blender plates are replaced by
+// photoreal plates (Seedance 2.5, same camera, timing and frame count; see docs/v61-notes.md, docs/look-bible.md)
+type Opts = {version: string; audio: string; photo: Record<string, string>};
+const OptsCtx = createContext<Opts>({version: VERSION, audio: 'audio/v6/mix.flac', photo: {}});
 import tracksZ1 from '../../public/blender/shotz1.tracks.json';
 import tracks10 from '../../public/blender/shot10.tracks.json';
 import tracks10h from '../../public/blender/shot10h.tracks.json';
@@ -236,13 +237,16 @@ const Satcom: React.FC<{from: number; z?: [number, number]; o?: [number, number]
   const frame = useCurrentFrame();
   const {durationInFrames, fps} = useVideoConfig();
   const zoom = z[0] + (z[1] - z[0]) * (frame / Math.max(1, durationInFrames - 1));
-  const p = onScreen(track(tracksC1 as Tracks, 'panel', from + frame + 1), zoom, o);
+  // the photoreal plate (Seedance) puts the panel ~70 px right of the Blender track; nudge the tracked point to match
+  const photo = !!useContext(OptsCtx).photo.shotc1;
+  const raw = track(tracksC1 as Tracks, 'panel', from + frame + 1);
+  const p = onScreen(raw && (photo ? {x: raw.x + 70, y: raw.y + 4} : raw), zoom, o);
   const t = frame / fps;
   const k = out3(ramp(t, 0.04, 0.3));
   const src = p ? {x: p.x + 420, y: -60} : {x: 1400, y: -60};
   return (
     <AbsoluteFill>
-      <Clip src="shotc1" from={from} z={z} o={o} />
+      <Plate src="shotc1" from={from} z={z} o={o} />
       {p && (
         <svg width={1920} height={1080} style={{position: 'absolute', inset: 0}}>
           <line x1={src.x} y1={src.y} x2={p.x} y2={p.y} stroke={colors.marlin} strokeOpacity={0.45 * k} strokeWidth={3} strokeDasharray="12 12" />
@@ -447,12 +451,12 @@ const camCover = (t: number): Camera => {
   return {cx: c.x + 200 + (960 - c.x - 200) * k, cy: c.y + 40 + (540 - c.y - 40) * k, k: 1.7 - 0.7 * k};
 };
 
-// v6.1: the opening go-fast cuts can play a photoreal plate (Seedance 2.5, same camera and timing as the Blender plate)
-// (photo: a reframe used only with the photoreal plate, whose boat sits a little higher in frame than the previz boat)
+// A Blender plate, or its photoreal replacement when this cut has one. photo: a reframe used only with the photoreal plate
+// (e.g. shot 01's boat sits a little higher in frame than the previz boat).
 type Frame = {z?: [number, number]; o?: [number, number]};
-const Opening: React.FC<{from: number; z: [number, number]; o: [number, number]; photo?: Frame}> = ({photo, ...p}) => {
-  const src = useContext(OptsCtx).opening;
-  return <Clip src={src} {...p} {...(src !== 'shot01' ? photo : {})} />;
+const Plate: React.FC<{src: string; from: number; z?: [number, number]; o?: [number, number]; dim?: number; photo?: Frame}> = ({src, photo, ...p}) => {
+  const alt = useContext(OptsCtx).photo[src];
+  return alt ? <Clip src={alt} {...p} {...photo} /> : <Clip src={src} {...p} />;
 };
 
 // ---------- the cut ----------
@@ -460,13 +464,13 @@ type Cut = [k0: number, k1: number, el: React.ReactNode, name: string];
 const map = (k0: number, camera: (t: number) => Camera) => <Map start={fk(k0) / 24} camera={camera} />;
 const CUTS: Cut[] = [
   // 01 · The Boat: same as v4.0
-  [0, 4, <Opening from={0} z={[1.04, 1.1]} o={[0.5, 0.55]} />, 'go-fast: bow and spray'],
-  [4, 6, <Opening from={52} z={[1.2, 1.3]} o={[0.2, 0.4]} photo={{o: [0.24, 0.1]}} />, 'go-fast: the crew'],
-  [6, 8, <Opening from={66} z={[1.7, 1.9]} o={[0.16, 0.36]} />, 'go-fast: punch in'],
+  [0, 4, <Plate src="shot01" from={0} z={[1.04, 1.1]} o={[0.5, 0.55]} />, 'go-fast: bow and spray'],
+  [4, 6, <Plate src="shot01" from={52} z={[1.2, 1.3]} o={[0.2, 0.4]} photo={{o: [0.24, 0.1]}} />, 'go-fast: the crew'],
+  [6, 8, <Plate src="shot01" from={66} z={[1.7, 1.9]} o={[0.16, 0.36]} />, 'go-fast: punch in'],
   // 02-1 · Marlin Waits: same as v4.0
-  [8, 12, <Clip src="shot06" from={0} z={[1.0, 1.07]} o={[0.62, 0.56]} />, 'Marlin on station, wide'],
-  [12, 16, <Clip src="shot06b" from={0} z={[1.0, 1.06]} o={[0.5, 0.45]} />, 'predator close-up'],
-  [16, 20, <Clip src="shot06b" from={26} z={[1.5, 1.64]} o={[0.52, 0.42]} />, 'predator, tighter'],
+  [8, 12, <Plate src="shot06" from={0} z={[1.0, 1.07]} o={[0.62, 0.56]} />, 'Marlin on station, wide'],
+  [12, 16, <Plate src="shot06b" from={0} z={[1.0, 1.06]} o={[0.5, 0.45]} />, 'predator close-up'],
+  [16, 20, <Plate src="shot06b" from={26} z={[1.5, 1.64]} o={[0.52, 0.42]} />, 'predator, tighter'],
   // 02-2 · Marlin Waits: C2 · MISSION INCOMING, comms going to the flat satcom panel on the hull (was: SENSOR · SEARCHING)
   [20, 22, <Satcom from={0} z={[1.0, 1.06]} />, 'C2 · MISSION INCOMING: link to the satcom panel'],
   [22, 24, <Satcom from={26} z={[1.3, 1.42]} o={[0.3, 0.68]} />, 'C2 · MISSION INCOMING: the panel, close'],
@@ -547,8 +551,8 @@ const useHit = () => {
   return {flash, dx, dy};
 };
 
-export const MarlinV6: React.FC<{slate?: boolean} & Partial<Opts>> = ({slate = true, version = VERSION, audio = 'audio/v6/mix.flac', opening = 'shot01'}) => (
-  <OptsCtx.Provider value={{version, audio, opening}}><MarlinV6Cut slate={slate} /></OptsCtx.Provider>
+export const MarlinV6: React.FC<{slate?: boolean} & Partial<Opts>> = ({slate = true, version = VERSION, audio = 'audio/v6/mix.flac', photo = {}}) => (
+  <OptsCtx.Provider value={{version, audio, photo}}><MarlinV6Cut slate={slate} /></OptsCtx.Provider>
 );
 
 const MarlinV6Cut: React.FC<{slate: boolean}> = ({slate}) => {
