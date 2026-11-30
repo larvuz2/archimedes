@@ -15,7 +15,17 @@ npm run render:draft  # half-res 60s draft -> out/marlin-draft.mp4
 npm run render        # full 1920x1080 30fps -> out/marlin.mp4
 ```
 
-## Animatic v6.5: current
+## FINAL: `review/marlin-final.mp4`
+
+The final delivery is v6.5 (every shot photoreal, the approved narration) with all review markings removed: no "concept visualization · 3D previz · not final" line, no version badge, no section tag and no timecode. The end card has no internal placeholders; its disclaimer keeps the design-target sentences.
+
+It is 1080p, 24 fps and 60 s, at −13.9 LUFS. Composition: `MarlinFinal`.
+
+```bash
+npx remotion render src/index.ts MarlinFinal review/marlin-final.mp4 --crf=15
+```
+
+## Animatic v6.5
 
 `review/marlin-animatic-v6.5.mp4` is v6.0 with two changes:
 - **Narration:** the approved Drill Instructor read, used throughout.

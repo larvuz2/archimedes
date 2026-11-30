@@ -51,3 +51,7 @@ export const VO = {
 export const DISCLAIMER_V4 =
   '[PERFORMANCE DISCLAIMER: Archimedes to supply] Concept visualization. 50 nm in 30 min, shadowing and the stop shown are design targets, not demonstrated performance. Stop profile is notional and operator-selected.';
 export const CONTACT_V4 = '[DEMO REQUEST · CONTACT]';
+// Final delivery (client, 30 Nov): no review markings, no internal placeholders on the end card
+export const DISCLAIMER_FINAL =
+  '50 nm in 30 min, shadowing and the stop shown are design targets, not demonstrated performance. Stop profile is notional and operator-selected.';
+export const CONTACT_FINAL = 'DEMO REQUEST · CONTACT';

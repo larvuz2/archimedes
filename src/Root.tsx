@@ -33,6 +33,10 @@ export const RemotionRoot: React.FC = () => (
         clay pass for camera and motion, the approved frame for the look), 24 fps */}
     <Composition id="Marlin" component={MarlinV6} durationInFrames={60 * V5.fps} {...V5}
       defaultProps={{slate: true, version: 'ANIMATIC v6.5', audio: 'audio/v61/mix.flac', photo: PHOTO_V65}} />
+    {/* FINAL delivery (client, 30 Nov): v6.5 with no review markings (no slate: no version badge, section tag, timecode or
+        "concept visualization · 3D previz · not final" line) and no internal placeholders on the end card */}
+    <Composition id="MarlinFinal" component={MarlinV6} durationInFrames={60 * V5.fps} {...V5}
+      defaultProps={{slate: false, final: true, version: '', audio: 'audio/v61/mix.flac', photo: PHOTO_V65}} />
     {/* Animatic v6.4: photoreal 0:00-0:29 */}
     <Composition id="MarlinV64" component={MarlinV6} durationInFrames={60 * V5.fps} {...V5}
       defaultProps={{slate: true, version: 'ANIMATIC v6.4', audio: 'audio/v61/mix.flac', photo: PHOTO_V64}} />

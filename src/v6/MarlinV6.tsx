@@ -3,11 +3,11 @@ import {AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, random, staticFile, 
 import '../components/Fonts';
 import {colors, fonts} from '../theme';
 import {Map, contactAt, partnerAt, type Camera} from './Map6';
-import {CONTACT_V4, DISCLAIMER_V4, HERO, HITS, K, SECTIONS, VERSION, VO, fk, tk} from './timeline';
+import {CONTACT_FINAL, CONTACT_V4, DISCLAIMER_FINAL, DISCLAIMER_V4, HERO, HITS, K, SECTIONS, VERSION, VO, fk, tk} from './timeline';
 import tracksC1 from '../../public/blender/shotc1.tracks.json';
 // v6.1+: what differs between cuts of this edit: the version label, the mix, and which Blender plates are replaced by
 // photoreal plates (Seedance 2.5, same camera, timing and frame count; see docs/v61-notes.md, docs/look-bible.md)
-type Opts = {version: string; audio: string; photo: Record<string, string>};
+type Opts = {version: string; audio: string; photo: Record<string, string>; final?: boolean};
 const OptsCtx = createContext<Opts>({version: VERSION, audio: 'audio/v6/mix.flac', photo: {}});
 import tracksZ1 from '../../public/blender/shotz1.tracks.json';
 import tracks10 from '../../public/blender/shot10.tracks.json';
@@ -398,8 +398,8 @@ const EndCard: React.FC = () => {
       <div style={{fontFamily: fonts.display, fontWeight: 700, fontSize: 150, letterSpacing: '0.3em', paddingLeft: '0.3em', marginTop: 34, opacity: clamp(frame / 2), transform: `scale(${1.12 - 0.12 * k})`}}>MARLIN</div>
       <div style={{fontFamily: fonts.mono, fontSize: 56, letterSpacing: '0.12em', marginTop: 10, opacity: land(tag)}}>Sprint. Shadow. Stop.</div>
       <div style={{width: 140 * land(tag + 0.3), height: 4, background: colors.threat, margin: '38px 0'}} />
-      <div style={{fontFamily: fonts.mono, fontSize: 40, color: colors.steel, letterSpacing: '0.1em', opacity: land(tag + 0.3)}}>{CONTACT_V4}</div>
-      <div style={{position: 'absolute', bottom: 40, fontFamily: fonts.mono, fontSize: 24, color: colors.steel, maxWidth: 1480, textAlign: 'center', lineHeight: 1.35, opacity: 0.9 * land(0.2)}}>{DISCLAIMER_V4}</div>
+      <div style={{fontFamily: fonts.mono, fontSize: 40, color: colors.steel, letterSpacing: '0.1em', opacity: land(tag + 0.3)}}>{useContext(OptsCtx).final ? CONTACT_FINAL : CONTACT_V4}</div>
+      <div style={{position: 'absolute', bottom: 40, fontFamily: fonts.mono, fontSize: 24, color: colors.steel, maxWidth: 1480, textAlign: 'center', lineHeight: 1.35, opacity: 0.9 * land(0.2)}}>{useContext(OptsCtx).final ? DISCLAIMER_FINAL : DISCLAIMER_V4}</div>
       <AbsoluteFill style={{background: '#000', opacity: clamp((frame - (durationInFrames - 10)) / 9)}} />
     </AbsoluteFill>
   );
@@ -551,8 +551,8 @@ const useHit = () => {
   return {flash, dx, dy};
 };
 
-export const MarlinV6: React.FC<{slate?: boolean} & Partial<Opts>> = ({slate = true, version = VERSION, audio = 'audio/v6/mix.flac', photo = {}}) => (
-  <OptsCtx.Provider value={{version, audio, photo}}><MarlinV6Cut slate={slate} /></OptsCtx.Provider>
+export const MarlinV6: React.FC<{slate?: boolean} & Partial<Opts>> = ({slate = true, version = VERSION, audio = 'audio/v6/mix.flac', photo = {}, final = false}) => (
+  <OptsCtx.Provider value={{version, audio, photo, final}}><MarlinV6Cut slate={slate && !final} /></OptsCtx.Provider>
 );
 
 const MarlinV6Cut: React.FC<{slate: boolean}> = ({slate}) => {
