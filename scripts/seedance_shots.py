@@ -64,6 +64,41 @@ CLAY_LOOK['shott1'] = ['approved_shot01_f0', 'shotc1_f30']
 CLAY_ID = ("@Image2 shows the real Marlin from above: use it only for the vessel's design and materials; the lighting and the look "
            "come from @Image1. There is no boat, no crew and no cargo in this shot: the only vessel is Marlin, the white shape in "
            "@Video1.")
+# v6.5: the rest of the film. @Image1 is still the approved frame; where the go-fast is in the shot it is also the boat's identity
+# (so it matches the photoreal opening), and @Image2 is a photoreal Marlin frame from an approved shot, for Marlin's design only.
+CLAY_LOOK.update({
+    'shot10': ['approved_shot01_f0', 'shot06_f40'], 'shot10h': ['approved_shot01_f0', 'shot06_f40'],
+    'shoti1': ['approved_shot01_f0', 'shot06_f40'], 'shotz1': ['approved_shot01_f0', 'shot09_f60'],  # shoti1: a side-on Marlin; with the
+    # top-down Marlin frame (seeds 23-24) the model turned the go-fast, seen from above, into a Marlin
+    'shot10_ir': ['approved_shot01_f0'],
+})
+LOOK_ONLY = ("@Image1 is a frame from an approved shot of this film. Apply its lighting, colour, atmosphere, sky and sea exactly: the "
+             "same moonlit night, the same cool silver moonlight and glittering moon path, the same dark, heavy sea and the same wet, "
+             "silver highlights.")
+GOFAST = ("The go-fast in this shot is the boat in @Image1, exactly: a dark gunmetal go-fast with a T-top, black tarp-wrapped bales "
+          "lashed on deck, twin outboards and three crew in dark clothing, running with no lights. Keep its position, size, heading "
+          "and motion from @Video1.")
+MARLIN2 = ("Every Marlin looks exactly like the real Marlin in @Image2 (use @Image2 only for its design and materials): an uncrewed "
+           "vessel with a long, low, rounded matte dark-grey hull with a wet sheen, a large ring-shaped duct with a three-bladed "
+           "propeller at the stern, a short mast with a crossbar and an antenna, a swept tail fin, and a thin hydrofoil strut under "
+           "the hull; no markings, no lights, no one on board. Keep each Marlin's position, size and motion from @Video1.")
+CLAY_REF_SHOT = {s_: ' '.join([LOOK_ONLY, GOFAST, MARLIN2]) for s_ in ('shot10', 'shot10h', 'shoti1', 'shotz1')}
+CLAY_REF_SHOT['shot10_ir'] = ("This is the view through Marlin's thermal camera. @Image1 shows the go-fast in colour: use it only for the "
+                              "boat's shape and details (the T-top, the bales on deck, the twin outboards, the three crew), not for its "
+                              "colours or light.")
+AUDIO_GOFAST = ("AUDIO: NO MUSIC. Only real, diegetic sound: the roar of the go-fast's outboard engines, its hull slamming through the "
+                "chop, rushing water, spray and wind. NO MUSIC, no score, no voices, no dialogue, no narration.")
+AUDIO_HERO = ("AUDIO: NO MUSIC. Only real, diegetic sound: the roar of outboard engines that sputter and die as the props foul, the "
+              "thump of a launcher, rope and floats slapping the water, rushing water and wind. NO MUSIC, no score, no voices, no "
+              "dialogue, no narration.")
+CLAY_AUDIO = {'shot10': AUDIO_RUN, 'shot10h': AUDIO_GOFAST, 'shoti1': AUDIO_RUN, 'shotz1': AUDIO_HERO, 'shot10_ir': AUDIO_GOFAST}
+THERMAL_LOOK = ("LOOK: real military thermal (FLIR) camera footage in a white-hot palette, through a long lens. Monochrome only, no "
+                "colour: warm things are white, cold things dark. The sea is dark grey with subtle texture, the sky near black. Fine "
+                "sensor noise, slight blooming on the hottest spots, a slightly soft long-lens image.")
+# fal's moderation keeps refusing the generated audio of some shots ("Output audio has sensitive content"); the film does not use
+# Seedance's sound, so these are generated silent (the price is the same).
+SILENT = {'shot10_ir', 'shotz1'}
+# (shotz1 seeds 25-26 opened with a close-up of the go-fast animated from @Image1, cut at frame 22; seeds 29-30 add the line above)
 CLAY_COMMON = ("Live-action shot. @Video1 is an untextured grey clay render of this shot: no materials, no lighting, no water effects. "
                "Copy EXACTLY its camera movement (position, lens, height, path, speed and timing), its framing and composition, and "
                "the position, motion and attitude of the vessel, frame for frame, as one continuous {secs}-second shot with no cuts. "
@@ -77,6 +112,26 @@ CLAY_REF = ("@Image1 is a frame from an approved shot of this film. Apply its li
             "composite hull with a wet sheen and fine panel lines, a satin-grey duct and propeller, no markings, no lights and no "
             "one on board.")
 CLAY_SHOTS = {
+    'shot10': "Low on the water. The go-fast runs fast to the right in the distance, throwing a white wake. In the foreground a "
+              "Marlin flying on its hydrofoil comes down off the foil onto its hull in a burst of white water and settles, hull-borne, "
+              "at a standoff distance, keeping pace; a second Marlin holds station far to the left.",
+    'shot10h': "Low on the water. A Marlin rides hull-borne in the foreground on the left, keeping pace; the go-fast runs to the right "
+               "in the distance with a white wake, and a second Marlin holds station beyond it.",
+    'shoti1': "High aerial view from far above, looking steeply down at the sea; the camera stays high and keeps this one view for "
+              "the whole shot, with no cuts and no change of angle. In the middle of the frame the go-fast (the boat in @Image1, seen "
+              "from above: its T-top, the bales on deck and the crew) runs diagonally up the frame, leaving a long, wide white wake. "
+              "Three much smaller Marlins converge on it from different directions, each on its hydrofoil with its own thin white "
+              "wake, and take station around it. The moon path glitters on the sea in the upper left.",
+    'shotz1': "The shot opens directly on the high side view of @Video1 at its very first frame: no opening close-up, no other shot, "
+              "no cut; @Image1 and @Image2 are still references only, never shown. High side view. The go-fast runs across the frame; the lead Marlin is already ahead of it on its line. The lead Marlin "
+              "fires a V-shaped net from its stern: two long net legs, lines of white floats on a rope, fly out and fall in a V on the "
+              "water across the go-fast's path. The go-fast swerves, runs into the net, its outboards foul in the rope, and it slows "
+              "and stops dead in the water. A second Marlin comes in from the flank and settles hull-borne nearby. The moon path "
+              "glitters in the middle of the frame. The camera, the boats' paths, the net's flight and where it lands are exactly as in "
+              "@Video1.",
+    'shot10_ir': "A long-lens thermal view locked on the go-fast as it runs side-on across the frame, exactly as in @Video1. Its hull "
+                 "and the bales on deck read pale grey; its hot outboard engines and the three crew's bodies glow brightest white; its "
+                 "wake shows faintly warm behind it.",
     'shot07': "Marlin starts at rest on the dark sea, then accelerates hard: white water and spray burst from the stern and along "
               "the hull, the hull rises clear of the water onto its hydrofoil, and it runs fast out of frame to the right, leaving a "
               "long white wake across the moon path. Real, heavy white water, foam and mist, backlit by the moon.",
@@ -119,6 +174,9 @@ SHOTS = {  # shot -> (name, shot description[, audio])
 
 def prompt_clay(shot):
     _, n = plate_info(shot)
+    if shot in CLAY_REF_SHOT:  # v6.5 shots
+        look = THERMAL_LOOK if shot == 'shot10_ir' else LOOK
+        return '\n\n'.join([CLAY_COMMON.format(secs=target(n) // 24), CLAY_REF_SHOT[shot], CLAY_SHOTS[shot], look, CLAY_AUDIO[shot], CLEAN])
     ident = [CLAY_ID] if len(CLAY_LOOK[shot]) > 1 else []
     return '\n\n'.join([CLAY_COMMON.format(secs=target(n) // 24), CLAY_REF] + ident + [CLAY_SHOTS[shot], LOOK, AUDIO_RUN, CLEAN])
 
@@ -167,7 +225,7 @@ def run(job):
     if soft == 'clay':
         images = [refs[f"look_{shot}_{i}"] for i in range(len(CLAY_LOOK[shot]))]
     body = dict(prompt=prompt_clay(shot) if soft == 'clay' else prompt(shot, soft is True), video_urls=[refs[shot]], image_urls=images,
-                resolution='1080p', generate_audio=True, bitrate_mode='high', **task)
+                resolution='1080p', generate_audio=shot not in SILENT, bitrate_mode='high', **task)
     req = urllib.request.Request(f'https://queue.fal.run/{ENDPOINT}', data=json.dumps(body).encode(), headers={**key(), 'Content-Type': 'application/json'})
     sub = json.load(urllib.request.urlopen(req, timeout=120))
     t0 = time.time()
@@ -194,7 +252,10 @@ def conform(shot, take):
                     f'trim=end_frame={T},setpts={k:.6f}*PTS,fps=24:round=near,tpad=stop_mode=clone:stop=8,trim=end_frame={n},setpts=N/24/TB',
                     '-frames:v', str(n), '-fps_mode', 'passthrough', '-c:v', 'libx264', '-crf', '14', '-preset', 'slow',
                     '-pix_fmt', 'yuv420p', '-movflags', '+faststart', str(OUT / f'{shot}_photoreal.mp4')], check=True)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(src), '-vn', '-ac', '2', '-ar', '48000', str(OUT / f'{shot}_photoreal.wav')], check=True)
+    has_audio = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=index', '-of', 'csv=p=0', str(src)],
+                               capture_output=True, text=True).stdout.strip()
+    if has_audio:  # silent generations (SILENT) have no audio to keep
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(src), '-vn', '-ac', '2', '-ar', '48000', str(OUT / f'{shot}_photoreal.wav')], check=True)
     m = subprocess.run(['ffprobe', '-v', 'error', '-count_frames', '-show_entries', 'stream=nb_read_frames', '-of', 'csv=p=0',
                         str(OUT / f'{shot}_photoreal.mp4')], capture_output=True, text=True).stdout.strip()
     print(f'{shot}: {take} -> {shot}_photoreal.mp4, {m} frames (plate {n})')

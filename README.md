@@ -15,17 +15,20 @@ npm run render:draft  # half-res 60s draft -> out/marlin-draft.mp4
 npm run render        # full 1920x1080 30fps -> out/marlin.mp4
 ```
 
-## Animatic v6.4: current
+## Animatic v6.5: current
 
-`review/marlin-animatic-v6.4.mp4` is v6.0 with two changes:
+`review/marlin-animatic-v6.5.mp4` is v6.0 with two changes:
 - **Narration:** the approved Drill Instructor read, used throughout.
-- **Photoreal plates (Seedance 2.5) for 0:00–0:29:** 01 The Boat to 04 Close. Everything from 05 Shadow on is still Blender.
+- **Every shot photoreal (Seedance 2.5).** No Blender footage is left in the film.
 
-**Method for new shots (the client's, 30 Nov):** the Blender shot is rendered as an untextured clay pass, which gives the camera and motion (`blender/render_clay.sh`). One approved frame sets the look: frame 0 of the fal go-fast. Then run `scripts/seedance_shots.py gen --clay`. Details are in `docs/v64-notes.md`.
+**Method for each shot (the client's):** an untextured clay render of the Blender shot gives the camera and motion (`blender/render_clay.sh`). The approved frame sets the look: frame 0 of the fal go-fast. A photoreal Marlin frame shows Marlin's design. Then run `scripts/seedance_shots.py gen --clay`.
 
-Notes on earlier versions: `docs/v61-notes.md` to `docs/v63-notes.md`. Locked lighting and colour description: `docs/look-bible.md`.
+Notes:
+- This round: `docs/v65-notes.md`.
+- Earlier rounds: `docs/v61-notes.md` to `docs/v64-notes.md`.
+- Locked lighting and colour description: `docs/look-bible.md`.
 
-Compositions: `Marlin` is v6.4. `MarlinV63`, `MarlinV62`, `MarlinV61` and `MarlinV60` are the earlier cuts.
+Compositions: `Marlin` is v6.5. `MarlinV64` to `MarlinV60` are the earlier cuts.
 
 ## Animatic v6.0 (client updates of 23 Nov)
 

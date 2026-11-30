@@ -1077,7 +1077,8 @@ def run_shot(shot, args):
                 continue
             mats = [m.name.lower() for m in ob.data.materials if m]
             # spray emitters and particle objects, foam/wake/spray sheets, the sky dome: not geometry of the shot
-            if ob.name in effect or not mats or any(k in mn for mn in mats for k in ('spray', 'foam', 'wake', 'sky', 'mist', 'net')):
+            # (the V-net itself, 'net_rope'/'net_float', is geometry of the shot and stays; its puff and slap emitters have no material)
+            if ob.name in effect or not mats or any(k in mn for mn in mats for k in ('spray', 'foam', 'wake', 'sky', 'mist')):
                 ob.hide_render = True
                 continue
             m = sea if 'ocean' in ob.name.lower() else solid

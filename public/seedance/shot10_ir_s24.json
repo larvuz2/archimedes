@@ -1,0 +1,20 @@
+{
+ "endpoint": "bytedance/seedance-2.5/us/reference-to-video",
+ "request": {
+  "prompt": "Live-action shot. @Video1 is an untextured grey clay render of this shot: no materials, no lighting, no water effects. Copy EXACTLY its camera movement (position, lens, height, path, speed and timing), its framing and composition, and the position, motion and attitude of the vessel, frame for frame, as one continuous 6-second shot with no cuts. Take nothing else from it: nothing grey, clay-like or flat.\n\nThis is the view through Marlin's thermal camera. @Image1 shows the go-fast in colour: use it only for the boat's shape and details (the T-top, the bales on deck, the twin outboards, the three crew), not for its colours or light.\n\nA long-lens thermal view locked on the go-fast as it runs side-on across the frame, exactly as in @Video1. Its hull and the bales on deck read pale grey; its hot outboard engines and the three crew's bodies glow brightest white; its wake shows faintly warm behind it.\n\nLOOK: real military thermal (FLIR) camera footage in a white-hot palette, through a long lens. Monochrome only, no colour: warm things are white, cold things dark. The sea is dark grey with subtle texture, the sky near black. Fine sensor noise, slight blooming on the hottest spots, a slightly soft long-lens image.\n\nAUDIO: NO MUSIC. Only real, diegetic sound: the roar of the go-fast's outboard engines, its hull slamming through the chop, rushing water, spray and wind. NO MUSIC, no score, no voices, no dialogue, no narration.\n\nNo text, no captions, no logos, no watermarks.",
+  "video_urls": [
+   "https://v3b.fal.media/files/b/0ab490c0/34fu6DOb_TV0YLtKfNHs3_shot10_ir_6s_clay.mp4"
+  ],
+  "image_urls": [
+   "https://v3b.fal.media/files/b/0ab490c0/KiqFuxG6DYhg9zCrAupm4_approved_shot01_f0.jpg"
+  ],
+  "resolution": "1080p",
+  "generate_audio": false,
+  "bitrate_mode": "high",
+  "task": "reference",
+  "duration": "6",
+  "aspect_ratio": "16:9"
+ },
+ "seed": 827202496,
+ "seconds": 260
+}

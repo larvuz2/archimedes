@@ -130,7 +130,7 @@ const Thermal: React.FC<{from: number; z?: [number, number]; w?: number; h?: num
   const c = {x: 0.475 * 1920, y: 0.49 * 1080};
   return (
     <AbsoluteFill style={{background: '#000'}}>
-      <Clip src="shot10_ir" from={from} z={z} o={[0.475, 0.49]} ir dim={dim} />
+      <Plate src="shot10_ir" from={from} z={z} o={[0.475, 0.49]} ir dim={dim} />
       <svg width={1920} height={1080} style={{position: 'absolute', inset: 0}}>
         <g stroke="rgba(255,255,255,0.5)" strokeWidth={2}>
           <line x1={c.x - 30} y1={c.y} x2={c.x + 30} y2={c.y} /><line x1={c.x} y1={c.y - 30} x2={c.x} y2={c.y + 30} />
@@ -168,7 +168,7 @@ const Standoff: React.FC<{src: 'shot10' | 'shot10h'; from: number; z?: [number, 
     const k = out3(ramp(frame / fps, 0.05, 0.4));
     return (
       <AbsoluteFill style={{background: '#000'}}>
-        <Clip src={src} from={from} z={z} o={o} dim={dim} />
+        <Plate src={src} from={from} z={z} o={o} dim={dim} />
         {los && mast && toi && (
           <svg width={1920} height={1080} style={{position: 'absolute', inset: 0}}>
             <line x1={mast.x} y1={mast.y} x2={mast.x + (toi.x - mast.x) * k} y2={mast.y + (toi.y - mast.y) * k} stroke={colors.marlin} strokeOpacity={0.9} strokeWidth={2.4} strokeDasharray="9 8" />
@@ -179,7 +179,7 @@ const Standoff: React.FC<{src: 'shot10' | 'shot10h'; from: number; z?: [number, 
           <div style={{position: 'absolute', right: 64, top: 150, width: 560, height: 315, overflow: 'hidden', borderRadius: 6, border: '2px solid rgba(255,255,255,0.75)',
             boxShadow: '0 10px 40px rgba(0,0,0,0.6)', opacity: out3(ramp(frame / fps, 0, 0.12))}}>
             <div style={{width: 1920, height: 1080, transform: `scale(${560 / 1920})`, transformOrigin: '0 0', position: 'relative'}}>
-              <Clip src="shot10_ir" from={96} z={[1.25, 1.3]} o={[0.475, 0.49]} ir />
+              <Plate src="shot10_ir" from={96} z={[1.25, 1.3]} o={[0.475, 0.49]} ir />
               <svg width={1920} height={1080} style={{position: 'absolute', inset: 0}}><Brackets cx={0.475 * 1920} cy={0.49 * 1080} w={1380} h={500} k={1} /></svg>
               <div style={{...irChip, position: 'absolute', bottom: 44, left: 52, fontSize: 120, display: 'flex', alignItems: 'center', gap: 30}}>
                 <span style={{width: 34, height: 34, borderRadius: 17, background: colors.marlin, opacity: 0.45 + 0.55 * Math.round((Math.sin(frame * 0.5) + 1) / 2)}} />LIVE
@@ -217,7 +217,7 @@ const Isolate: React.FC<{from: number; z?: [number, number]; dim?: number}> = ({
   const label: React.CSSProperties = {position: 'absolute', fontFamily: fonts.mono, fontSize: 40, letterSpacing: '0.08em', textShadow: '0 0 10px rgba(0,0,0,1), 0 0 4px rgba(0,0,0,1)', opacity: k};
   return (
     <AbsoluteFill style={{background: '#000'}}>
-      <Clip src="shoti1" from={from} z={z} o={o} dim={dim} />
+      <Plate src="shoti1" from={from} z={z} o={o} dim={dim} />
       <svg width={1920} height={1080} style={{position: 'absolute', inset: 0}} opacity={k}>
         {toi && marlins.map((m, i) => m && (
           <line key={`l${i}`} x1={m.x} y1={m.y} x2={toi.x} y2={toi.y} stroke={colors.marlin} strokeOpacity={0.55} strokeWidth={2} strokeDasharray="6 9" />
@@ -288,7 +288,7 @@ const Hero: React.FC = () => {
   const lab: React.CSSProperties = {position: 'absolute', fontFamily: fonts.mono, fontSize: 40, letterSpacing: '0.08em', textShadow: '0 0 10px #000, 0 0 4px #000'};
   return (
     <AbsoluteFill>
-      <Clip src="shotz1" from={HERO.from} z={z} o={o} />
+      <Plate src="shotz1" from={HERO.from} z={z} o={o} />
       <div style={{position: 'absolute', top: 84, left: 40, fontFamily: fonts.mono, fontSize: 34, letterSpacing: '0.1em', color: colors.steel}}>NOTIONAL STOP PROFILE</div>
       <div style={{position: 'absolute', top: 150, right: 64, fontFamily: fonts.mono, fontSize: 40, letterSpacing: '0.08em', color: colors.white, border: `2px solid ${colors.white}`,
         padding: '9px 20px', borderRadius: 4, background: 'rgba(8,14,22,0.72)', opacity: auth, transform: `scale(${1.1 - 0.1 * auth})`, transformOrigin: '100% 0%'}}>
@@ -454,7 +454,7 @@ const camCover = (t: number): Camera => {
 // A Blender plate, or its photoreal replacement when this cut has one. photo: a reframe used only with the photoreal plate
 // (e.g. shot 01's boat sits a little higher in frame than the previz boat).
 type Frame = {z?: [number, number]; o?: [number, number]};
-const Plate: React.FC<{src: string; from: number; z?: [number, number]; o?: [number, number]; dim?: number; photo?: Frame}> = ({src, photo, ...p}) => {
+const Plate: React.FC<{src: string; from: number; z?: [number, number]; o?: [number, number]; dim?: number; ir?: boolean; photo?: Frame}> = ({src, photo, ...p}) => {
   const alt = useContext(OptsCtx).photo[src];
   return alt ? <Clip src={alt} {...p} {...photo} /> : <Clip src={src} {...p} />;
 };
@@ -507,16 +507,16 @@ const CUTS: Cut[] = [
   [66, 80, <Hero />, 'STOP: authorization, V-net from the lead Marlin, fouled, DIW'],
   // 06 · Converge · three words: SPRINT. over 04 Close images, SHADOW. over 05 Shadow images, STOP. over 06 Stop images
   [80, 84, map(80, camCover), 'display: the fleet re-spaces'],
-  [84, 85, <Clip src="shot09" from={60} z={[1.2, 1.24]} o={[0.45, 0.55]} dim={0.75} />, 'SPRINT: the run'],
-  [85, 86, <Clip src="shotr2" from={20} z={[1.15, 1.2]} o={[0.52, 0.6]} dim={0.75} />, 'SPRINT: head-on'],
-  [86, 87, <Clip src="shott1" from={14} z={[1.1, 1.14]} dim={0.75} />, 'SPRINT: top-down'],
-  [87, 88, <Clip src="shotk1" from={12} z={[1.1, 1.14]} o={[0.5, 0.65]} dim={0.75} />, 'SPRINT: strut'],
+  [84, 85, <Plate src="shot09" from={60} z={[1.2, 1.24]} o={[0.45, 0.55]} dim={0.75} />, 'SPRINT: the run'],
+  [85, 86, <Plate src="shotr2" from={20} z={[1.15, 1.2]} o={[0.52, 0.6]} dim={0.75} />, 'SPRINT: head-on'],
+  [86, 87, <Plate src="shott1" from={14} z={[1.1, 1.14]} dim={0.75} />, 'SPRINT: top-down'],
+  [87, 88, <Plate src="shotk1" from={12} z={[1.1, 1.14]} o={[0.5, 0.65]} dim={0.75} />, 'SPRINT: strut'],
   [88, 89, <Isolate from={44} z={[1.25, 1.29]} dim={0.75} />, 'SHADOW: from above'],
   [89, 90, <Thermal from={60} z={[1.45, 1.5]} w={1500} h={640} dim={0.75} />, 'SHADOW: thermal'],
   [90, 91, <Standoff src="shot10" from={92} z={[1.0, 1.03]} o={[0.4, 0.6]} inset dim={0.75} />, 'SHADOW: live feed'],
   [91, 92, <Standoff src="shot10h" from={30} z={[1.2, 1.25]} o={[0.3, 0.62]} los dim={0.75} />, 'SHADOW: line of sight'],
-  [92, 94, <Clip src="shotz1" from={58} z={[1.05, 1.1]} o={[0.62, 0.55]} dim={0.75} />, 'STOP: net away'],
-  [94, 96, <Clip src="shotz1" from={108} z={[1.1, 1.16]} o={[0.62, 0.6]} dim={0.75} />, 'STOP: fouled'],
+  [92, 94, <Plate src="shotz1" from={58} z={[1.05, 1.1]} o={[0.62, 0.55]} dim={0.75} />, 'STOP: net away'],
+  [94, 96, <Plate src="shotz1" from={108} z={[1.1, 1.16]} o={[0.62, 0.6]} dim={0.75} />, 'STOP: fouled'],
 ];
 
 type Super = [k0: number, k1: number, el: React.ReactNode, name: string];

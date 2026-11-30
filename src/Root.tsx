@@ -23,12 +23,18 @@ const PHOTO_V63 = {...PHOTO_V62, shotf1: 'seedance/shotf1_photoreal.mp4', shotk1
 // reuse these plates but stay Blender until the finale is converted.
 const PHOTO_V64: Record<string, string> = {...PHOTO_V63, shot07: 'seedance/shot07_photoreal.mp4', shot09: 'seedance/shot09_photoreal.mp4',
   shotr2: 'seedance/shotr2_photoreal.mp4', shott1: 'seedance/shott1_photoreal.mp4'};
+// v6.5: the rest (05 Shadow, 06 Stop, the finale). The thermal view (shot10_ir) is a photoreal white-hot thermal plate.
+const PHOTO_V65: Record<string, string> = {...PHOTO_V64, shot10: 'seedance/shot10_photoreal.mp4', shot10h: 'seedance/shot10h_photoreal.mp4',
+  shot10_ir: 'seedance/shot10_ir_photoreal.mp4', shoti1: 'seedance/shoti1_photoreal.mp4', shotz1: 'seedance/shotz1_photoreal.mp4'};
 
 export const RemotionRoot: React.FC = () => (
   <>
-    {/* Current cut: Animatic v6.4 = v6.0 with the approved Drill Instructor narration and photoreal plates (Seedance 2.5) for
-        0:00-0:29 (01 The Boat, 02 Marlin Waits, C2 Mission Incoming, 03 Task, 04 Close), 24 fps */}
+    {/* Current cut: Animatic v6.5 = v6.0 with the approved Drill Instructor narration and every shot photoreal (Seedance 2.5:
+        clay pass for camera and motion, the approved frame for the look), 24 fps */}
     <Composition id="Marlin" component={MarlinV6} durationInFrames={60 * V5.fps} {...V5}
+      defaultProps={{slate: true, version: 'ANIMATIC v6.5', audio: 'audio/v61/mix.flac', photo: PHOTO_V65}} />
+    {/* Animatic v6.4: photoreal 0:00-0:29 */}
+    <Composition id="MarlinV64" component={MarlinV6} durationInFrames={60 * V5.fps} {...V5}
       defaultProps={{slate: true, version: 'ANIMATIC v6.4', audio: 'audio/v61/mix.flac', photo: PHOTO_V64}} />
     {/* Animatic v6.3: photoreal 0:00-0:21 except the lift */}
     <Composition id="MarlinV63" component={MarlinV6} durationInFrames={60 * V5.fps} {...V5}

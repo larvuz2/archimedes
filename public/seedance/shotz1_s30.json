@@ -1,0 +1,21 @@
+{
+ "endpoint": "bytedance/seedance-2.5/us/reference-to-video",
+ "request": {
+  "prompt": "Live-action shot. @Video1 is an untextured grey clay render of this shot: no materials, no lighting, no water effects. Copy EXACTLY its camera movement (position, lens, height, path, speed and timing), its framing and composition, and the position, motion and attitude of the vessel, frame for frame, as one continuous 9-second shot with no cuts. Take nothing else from it: nothing grey, clay-like or flat.\n\n@Image1 is a frame from an approved shot of this film. Apply its lighting, colour, atmosphere, sky and sea exactly: the same moonlit night, the same cool silver moonlight and glittering moon path, the same dark, heavy sea and the same wet, silver highlights. The go-fast in this shot is the boat in @Image1, exactly: a dark gunmetal go-fast with a T-top, black tarp-wrapped bales lashed on deck, twin outboards and three crew in dark clothing, running with no lights. Keep its position, size, heading and motion from @Video1. Every Marlin looks exactly like the real Marlin in @Image2 (use @Image2 only for its design and materials): an uncrewed vessel with a long, low, rounded matte dark-grey hull with a wet sheen, a large ring-shaped duct with a three-bladed propeller at the stern, a short mast with a crossbar and an antenna, a swept tail fin, and a thin hydrofoil strut under the hull; no markings, no lights, no one on board. Keep each Marlin's position, size and motion from @Video1.\n\nThe shot opens directly on the high side view of @Video1 at its very first frame: no opening close-up, no other shot, no cut; @Image1 and @Image2 are still references only, never shown. High side view. The go-fast runs across the frame; the lead Marlin is already ahead of it on its line. The lead Marlin fires a V-shaped net from its stern: two long net legs, lines of white floats on a rope, fly out and fall in a V on the water across the go-fast's path. The go-fast swerves, runs into the net, its outboards foul in the rope, and it slows and stops dead in the water. A second Marlin comes in from the flank and settles hull-borne nearby. The moon path glitters in the middle of the frame. The camera, the boats' paths, the net's flight and where it lands are exactly as in @Video1.\n\nLOOK (locked for every shot in this film): Night on the open ocean under a bright moon. Moonlight is the only key light: cool silver-blue, hard and directional, coming from where the moon is in the reference, laying a bright glittering moon path across the water. No artificial lights anywhere on the boats; they run dark. Clear night sky with a few faint stars and a thin haze on the horizon. Colour: a cool steel-blue and deep-navy palette, desaturated, with inky near-black shadows that still hold detail, and bright silver specular highlights on wet hulls, spray and wave crests. No warm tones, except a faint amber glow of a distant coastline when the coast is in view. Sea: dark and heavy, a 1-2 metre wind-driven chop with white water and backlit spray. Camera: shot on an ARRI Alexa 35 with spherical prime lenses, a natural high-dynamic-range low-light exposure, fine organic film grain, 180-degree-shutter motion blur and a subtle vignette. Real-world documentary and military realism: not stylized, not CGI, not a video game, no lens flares, no bloom.\n\nAUDIO: NO MUSIC. Only real, diegetic sound: the roar of outboard engines that sputter and die as the props foul, the thump of a launcher, rope and floats slapping the water, rushing water and wind. NO MUSIC, no score, no voices, no dialogue, no narration.\n\nNo text, no captions, no logos, no watermarks.",
+  "video_urls": [
+   "https://v3b.fal.media/files/b/0ab4912e/FdoGRVBBKGc6pAC_PyOz0_shotz1_9s_clay.mp4"
+  ],
+  "image_urls": [
+   "https://v3b.fal.media/files/b/0ab4912e/BV0r37H3T_gIhRKr0ngWZ_approved_shot01_f0.jpg",
+   "https://v3b.fal.media/files/b/0ab4912e/XdLUxIcQva5IhPLPPCo3B_shot09_f60.jpg"
+  ],
+  "resolution": "1080p",
+  "generate_audio": false,
+  "bitrate_mode": "high",
+  "task": "reference",
+  "duration": "9",
+  "aspect_ratio": "16:9"
+ },
+ "seed": 265716293,
+ "seconds": 154
+}
