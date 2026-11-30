@@ -11,6 +11,7 @@ in-points, punch-ins and tracked overlays still line up.
   python3 scripts/seedance_shots.py gen --seeds 3,4 shotf1 shot07 shotk1   # a second round, kept beside the first
   python3 scripts/seedance_shots.py gen --seeds 5,6 --soft shot07 shotk1   # round 3: softened references
   python3 scripts/seedance_shots.py gen --seeds 7 --edit shot07           # round 4: the editing task
+  python3 scripts/seedance_shots.py gen --seeds 11,12 --clay shot07 shot09 shotr2 shott1   # v6.4: clay render + approved frames
   python3 scripts/seedance_shots.py conform shot06 s1                 # -> public/seedance/<shot>_photoreal.mp4 (+ .wav)
 """
 import json, os, pathlib, subprocess, sys, time, urllib.request
@@ -49,6 +50,36 @@ PHOTO_TXT = ("@Image2 is a photograph of the real Marlin at sea at night. Match 
 SOFT = {'shot07': 5, 'shotk1': 4}
 SOFT_TXT = ("@Video1 is deliberately soft and blurred: take ONLY the camera, composition, timing and motion from it, and create every "
             "detail (the vessel, the water, the white water and spray) sharp and photographic, from @Image1 and @Image2.")
+# Round 5 / v6.4 on (the client's method, 30 Nov): @Video1 is the shot's untextured grey CLAY render (blender/render_clay.sh:
+# geometry, camera and motion only; no materials, sky, water effects or spray), and the images are frames of APPROVED photoreal
+# shots, for lighting, colour, atmosphere and materials. Nothing in the reference can be copied but the shot itself.
+LOOK_DIR = ROOT / 'public/seedance/look'
+CLAY_LOOK = {  # shot -> approved frames (closest in angle first)
+    'shot07': ['shot06_f40', 'shotk1_f30'], 'shot09': ['shot06_f40', 'shotk1_f30'],
+    'shotr2': ['shot06b_f40', 'shotk1_f30'], 'shott1': ['shotc1_f30', 'shotk1_f30'],
+}
+CLAY_COMMON = ("Live-action shot. @Video1 is an untextured grey clay render of this shot: no materials, no lighting, no water effects. "
+               "Copy EXACTLY its camera movement (position, lens, height, path, speed and timing), its framing and composition, and "
+               "the position, motion and attitude of the vessel, frame for frame, as one continuous {secs}-second shot with no cuts. "
+               "Take nothing else from it: nothing grey, clay-like or flat.")
+CLAY_REF = ("@Image1 and @Image2 are frames from approved shots of this film. Apply their lighting, colour, atmosphere, sea and "
+            "materials exactly: the same moonlit night, the same dark sea, the same real Marlin, with its matte dark-grey composite "
+            "hull with a wet sheen and fine panel lines, its satin-grey duct and propeller, no markings, no lights and no one on board. "
+            "Marlin is an uncrewed surface vessel: a long, low, rounded hull; a large ring-shaped duct at the stern with a "
+            "three-bladed propeller; a short mast with a crossbar and an antenna on the duct; a swept tail fin; and under the hull a "
+            "single thin, swept hydrofoil strut.")
+CLAY_SHOTS = {
+    'shot07': "Marlin starts at rest on the dark sea, then accelerates hard: white water and spray burst from the stern and along "
+              "the hull, the hull rises clear of the water onto its hydrofoil, and it runs fast out of frame to the right, leaving a "
+              "long white wake across the moon path. Real, heavy white water, foam and mist, backlit by the moon.",
+    'shot09': "A low tracking shot alongside Marlin flying on its hydrofoil at high speed: the hull is lifted clear of the water and "
+              "only the strut cuts the surface, throwing a fan of real white spray and mist and leaving a white wake; the moon path "
+              "glitters on the sea beyond.",
+    'shotr2': "Head-on: Marlin races straight towards the camera on its hydrofoil, the hull clear of the water and the strut throwing "
+              "real spray, the moon high in the sky behind it and its path glittering on the water.",
+    'shott1': "Top-down, from high above: Marlin flies on its hydrofoil across the dark sea, the strut and stern leaving a long, "
+              "bright white wake of real foam behind it, the sea surface textured and catching the moonlight.",
+}
 FOIL = ("Under the hull, Marlin has a single thin, swept hydrofoil strut (as in @Image1); when it is up to speed the hull lifts "
         "clear of the water and only the strut cuts the surface.")
 SHOTS = {  # shot -> (name, shot description[, audio])
@@ -78,6 +109,11 @@ SHOTS = {  # shot -> (name, shot description[, audio])
 }
 
 
+def prompt_clay(shot):
+    _, n = plate_info(shot)
+    return '\n\n'.join([CLAY_COMMON.format(secs=target(n) // 24), CLAY_REF, CLAY_SHOTS[shot], LOOK, AUDIO_RUN, CLEAN])
+
+
 def prompt(shot, soft=False):
     _, n = plate_info(shot)
     audio = SHOTS[shot][2] if len(SHOTS[shot]) > 2 else AUDIO
@@ -91,18 +127,18 @@ def target(n):
     return max(96, 24 * -(-n // 24))
 
 
-def plate_info(shot):
-    p = ROOT / f'public/blender/{shot}.mp4'
+def plate_info(shot, clay=False):
+    p = ROOT / (f'public/blender/clay/{shot}.mp4' if clay else f'public/blender/{shot}.mp4')
     n = int(subprocess.run(['ffprobe', '-v', 'error', '-count_frames', '-show_entries', 'stream=nb_read_frames', '-of', 'csv=p=0', str(p)],
                            capture_output=True, text=True, check=True).stdout.strip())
     return p, n
 
 
-def reference(shot, soft=False):
+def reference(shot, soft=False, clay=False):
     """The plate at the model's length (target frames at 24 fps): slowed with motion interpolation when it is shorter."""
-    p, n = plate_info(shot)
+    p, n = plate_info(shot, clay)
     T = target(n)
-    out = OUT / 'refs' / f'{shot}_{T // 24}s{"_soft" if soft else ""}.mp4'
+    out = OUT / 'refs' / f'{shot}_{T // 24}s{"_soft" if soft else ""}{"_clay" if clay else ""}.mp4'
     out.parent.mkdir(parents=True, exist_ok=True)
     f = (T - 1) / (n - 1)  # first and last plate frames land on output frames 0 and T-1
     vf = (f'setpts={f:.6f}*PTS,minterpolate=fps=24:mi_mode=mci:mc_mode=aobmc:vsbmc=1,tpad=stop_mode=clone:stop=8,trim=end_frame={T},setpts=N/24/TB'
@@ -119,8 +155,10 @@ def run(job):
     images = [refs['marlin']] + ([refs[f'photo_{shot}']] if f'photo_{shot}' in refs else [])
     task = (dict(task='editing') if soft == 'edit' else
             dict(task='reference', duration=str(target(plate_info(shot)[1]) // 24), aspect_ratio='16:9'))
-    body = dict(prompt=prompt(shot, soft is True), video_urls=[refs[shot]], image_urls=images, resolution='1080p', generate_audio=True,
-                bitrate_mode='high', **task)
+    if soft == 'clay':
+        images = [refs[f'look_{shot}_{i}'] for i in range(len(CLAY_LOOK[shot]))]
+    body = dict(prompt=prompt_clay(shot) if soft == 'clay' else prompt(shot, soft is True), video_urls=[refs[shot]], image_urls=images,
+                resolution='1080p', generate_audio=True, bitrate_mode='high', **task)
     req = urllib.request.Request(f'https://queue.fal.run/{ENDPOINT}', data=json.dumps(body).encode(), headers={**key(), 'Content-Type': 'application/json'})
     sub = json.load(urllib.request.urlopen(req, timeout=120))
     t0 = time.time()
@@ -165,12 +203,17 @@ if __name__ == '__main__':
     args = args[1:] if soft else args
     edit = bool(args) and args[0] == '--edit'  # round 4: the 'editing' task restyles the plate itself (length follows the plate)
     args = args[1:] if edit else args
+    clay = bool(args) and args[0] == '--clay'  # v6.4 on: clay render + approved frames (CLAY_LOOK)
+    args = args[1:] if clay else args
     refs = {'marlin': upload(MARLIN, 'image/jpeg')}
     for shot in args:
-        refs[shot] = upload(reference(shot, soft and shot in SOFT), 'video/mp4')
-        if shot in PHOTO_REF:
+        refs[shot] = upload(reference(shot, soft and shot in SOFT, clay), 'video/mp4')
+        if clay:
+            for i, name in enumerate(CLAY_LOOK[shot]):
+                refs[f'look_{shot}_{i}'] = upload(LOOK_DIR / f'{name}.jpg', 'image/jpeg')
+        elif shot in PHOTO_REF:
             refs[f'photo_{shot}'] = upload(PHOTO_REF[shot], 'image/jpeg')
     print('uploaded references', flush=True)
     with ThreadPoolExecutor(6) as ex:
-        for shot, s, st in ex.map(run, [(shot, s, refs, 'edit' if edit else soft) for shot in args for s in seeds]):
+        for shot, s, st in ex.map(run, [(shot, s, refs, 'clay' if clay else 'edit' if edit else soft) for shot in args for s in seeds]):
             print(shot, s, st, flush=True)

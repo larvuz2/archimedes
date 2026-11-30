@@ -1004,7 +1004,7 @@ def run_shot(shot, args):
                 kp.interpolation = 'LINEAR'
     for d in scene.get('deformers', []):
         bake_shape_keys(d['ob'], d['frames'])
-    if not os.environ.get('PV_NOPART'):
+    if not os.environ.get('PV_NOPART') and not args.clay:
         for e in scene.get('emitters', []):
             activate_emitter(e)
 
@@ -1050,8 +1050,58 @@ def run_shot(shot, args):
         pass
     r.image_settings.file_format = 'JPEG'
     r.image_settings.quality = 95
+    if args.clay:
+        # Clay pass (photoreal generation, v6.3+): geometry, camera and motion only. Every surface is one matte grey (the sea a
+        # darker grey so it reads apart from the vessels), the sky a flat grey, no spray particles, no foam or wake, no stars or
+        # moon disc, no motion blur; only the moon's key light is kept, for direction. A video model can then take nothing from
+        # the previz but the shot itself, and the look comes from an approved photoreal frame. (Cycles: Workbench needs a GPU.)
+        def clay(name, grey, rough):
+            m = bpy.data.materials.new(name)
+            m.use_nodes = True
+            bsdf = m.node_tree.nodes.get('Principled BSDF')
+            bsdf.inputs['Base Color'].default_value = (grey, grey, grey, 1.0)
+            bsdf.inputs['Roughness'].default_value = rough
+            return m
+        solid, sea = clay('clay', 0.5, 0.75), clay('clay_sea', 0.13, 1.0)
+        bsdf = sea.node_tree.nodes.get('Principled BSDF')
+        for k in ('Specular IOR Level', 'Specular'):
+            if k in bsdf.inputs:
+                bsdf.inputs[k].default_value = 0.0
+        effect = set(e['ob'].name for e in scene.get('emitters', []))
+        if os.environ.get('PV_LISTOBJ'):
+            for ob in bpy.data.objects:
+                dims = tuple(round(x, 1) for x in ob.dimensions)
+                print('OBJ', ob.type, ob.name, dims, [m.name for m in getattr(ob.data, 'materials', [])] if ob.data else '', ob.hide_render, flush=True)
+        for ob in bpy.data.objects:
+            if ob.type not in ('MESH', 'CURVE') or ob.data is None or not hasattr(ob.data, 'materials'):
+                continue
+            mats = [m.name.lower() for m in ob.data.materials if m]
+            # spray emitters and particle objects, foam/wake/spray sheets, the sky dome: not geometry of the shot
+            if ob.name in effect or not mats or any(k in mn for mn in mats for k in ('spray', 'foam', 'wake', 'sky', 'mist', 'net')):
+                ob.hide_render = True
+                continue
+            m = sea if 'ocean' in ob.name.lower() else solid
+            ob.data.materials.clear()
+            ob.data.materials.append(m)
+        w = bpy.data.worlds.new('clay_sky')
+        w.use_nodes = True
+        bg = w.node_tree.nodes.get('Background')
+        bg.inputs['Color'].default_value = (0.22, 0.23, 0.25, 1.0)
+        bg.inputs['Strength'].default_value = 0.6
+        sc.world = w
+        for ob in bpy.data.objects:  # keep the key light only (the moon disc, if a mesh, is now grey: hide it)
+            if 'disc' in ob.name.lower() or 'star' in ob.name.lower():
+                ob.hide_render = True
+        r.use_motion_blur = False
+        c.samples = min(args.samples, 6)
+        vs.view_transform = 'Standard'
+        try:
+            vs.look = 'None'
+        except Exception:
+            pass
+        vs.exposure = 0.0
 
-    tag = f"shot{shot.id}{'_ir' if IR and not getattr(shot, 'force_ir', False) else ''}"
+    tag = f"shot{shot.id}{'_ir' if IR and not getattr(shot, 'force_ir', False) else ''}{'_clay' if args.clay else ''}"
     outdir = os.path.join(args.out, tag)
     os.makedirs(outdir, exist_ok=True)
     if args.save_blend:
@@ -2529,4 +2579,6 @@ if __name__ == '__main__':
     ap.add_argument('--force', action='store_true')
     ap.add_argument('--hq-denoise', action='store_true')
     ap.add_argument('--save-blend', help='directory to save the .blend scene into')
+    ap.add_argument('--clay', action='store_true', help='untextured geometry pass for photoreal generation: one grey material, '
+                    'flat grey sky, no spray particles, same camera and motion (output tag shot<id>_clay)')
     run_shot(SHOTS[ap.parse_args(argv).shot](), ap.parse_args(argv))
