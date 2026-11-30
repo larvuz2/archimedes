@@ -1,0 +1,20 @@
+{
+ "endpoint": "bytedance/seedance-2.5/us/reference-to-video",
+ "request": {
+  "prompt": "Live-action shot. @Video1 is an untextured grey clay render of this shot: no materials, no lighting, no water effects. Copy EXACTLY its camera movement (position, lens, height, path, speed and timing), its framing and composition, and the position, motion and attitude of the vessel, frame for frame, as one continuous 4-second shot with no cuts. Take nothing else from it: nothing grey, clay-like or flat.\n\n@Image1 is a frame from an approved shot of this film. Apply its lighting, colour, atmosphere, sky and sea exactly: the same moonlit night, the same cool silver moonlight and glittering moon path, the same dark, heavy sea and the same wet, silver highlights. Take only the look from @Image1: the boat in it does not appear in this shot. The vessel here is Marlin, with the shape and motion of the vessel in @Video1: an uncrewed surface vessel with a long, low, rounded hull; a large ring-shaped duct at the stern with a three-bladed propeller; a short mast with a crossbar and an antenna on the duct; a swept tail fin; and under the hull a single thin, swept hydrofoil strut. Make it real: a matte dark-grey composite hull with a wet sheen and fine panel lines, a satin-grey duct and propeller, no markings, no lights and no one on board.\n\nHead-on: Marlin races straight towards the camera on its hydrofoil, the hull clear of the water and the strut throwing real spray, the moon high in the sky behind it and its path glittering on the water.\n\nLOOK (locked for every shot in this film): Night on the open ocean under a bright moon. Moonlight is the only key light: cool silver-blue, hard and directional, coming from where the moon is in the reference, laying a bright glittering moon path across the water. No artificial lights anywhere on the boats; they run dark. Clear night sky with a few faint stars and a thin haze on the horizon. Colour: a cool steel-blue and deep-navy palette, desaturated, with inky near-black shadows that still hold detail, and bright silver specular highlights on wet hulls, spray and wave crests. No warm tones, except a faint amber glow of a distant coastline when the coast is in view. Sea: dark and heavy, a 1-2 metre wind-driven chop with white water and backlit spray. Camera: shot on an ARRI Alexa 35 with spherical prime lenses, a natural high-dynamic-range low-light exposure, fine organic film grain, 180-degree-shutter motion blur and a subtle vignette. Real-world documentary and military realism: not stylized, not CGI, not a video game, no lens flares, no bloom.\n\nAUDIO: NO MUSIC. Only real, diegetic sound: the rising whine of Marlin's electric ducted fan, rushing water, spray hissing off the hull and the foil, wind. NO MUSIC, no score, no voices, no dialogue, no narration.\n\nNo text, no captions, no logos, no watermarks.",
+  "video_urls": [
+   "https://v3b.fal.media/files/b/0ab48f6a/qF69oyTy0aqJbszvPB6aE_shotr2_4s_clay.mp4"
+  ],
+  "image_urls": [
+   "https://v3b.fal.media/files/b/0ab48f6a/QVaaVrTEOfRAEwVDwe0JL_approved_shot01_f0.jpg"
+  ],
+  "resolution": "1080p",
+  "generate_audio": true,
+  "bitrate_mode": "high",
+  "task": "reference",
+  "duration": "4",
+  "aspect_ratio": "16:9"
+ },
+ "seed": 1979229622,
+ "seconds": 138
+}

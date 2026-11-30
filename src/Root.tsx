@@ -21,12 +21,8 @@ const PHOTO_V63 = {...PHOTO_V62, shotf1: 'seedance/shotf1_photoreal.mp4', shotk1
 // v6.4: the client's clay method (clay render for camera and motion, approved frames for the look): the lift (shot07) and 04 Close
 // (the run shot09, head-on shotr2, top-down shott1; its strut and go-fast cuts reuse shotk1 and shot01). The finale's SPRINT cuts
 // reuse these plates but stay Blender until the finale is converted.
-// Pending: generation is blocked until the fal balance is topped up (docs/v64-notes.md). Until then v6.4 renders as v6.3 plus the
-// photoreal strut and go-fast cuts in 04 Close; add PHOTO_V64_PENDING once its files exist.
-const PHOTO_V64_PENDING = {shot07: 'seedance/shot07_photoreal.mp4', shot09: 'seedance/shot09_photoreal.mp4',
+const PHOTO_V64: Record<string, string> = {...PHOTO_V63, shot07: 'seedance/shot07_photoreal.mp4', shot09: 'seedance/shot09_photoreal.mp4',
   shotr2: 'seedance/shotr2_photoreal.mp4', shott1: 'seedance/shott1_photoreal.mp4'};
-void PHOTO_V64_PENDING;
-const PHOTO_V64: Record<string, string> = {...PHOTO_V63};
 
 export const RemotionRoot: React.FC = () => (
   <>

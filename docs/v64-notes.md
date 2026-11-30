@@ -1,4 +1,4 @@
-# v6.4: the clay method (lift + 04 Close). Status: ready, blocked on fal credit
+# Animatic v6.4: the clay method (the lift + 04 Close)
 
 ## The method (client, 30 Nov)
 
@@ -6,15 +6,8 @@
    - Command: `blender/render_clay.sh 07 09 r2 t1`, which runs `blender/previz.py --clay`.
    - Output: `public/blender/clay/`.
    - Blender's Workbench (clay) engine needs a GPU, so the pass uses Cycles with the materials overridden: about 2 s per frame at 1280×720.
-2. **Look.** The images are frames of photoreal shots the client already approved (`public/seedance/look/`), for lighting, colour, atmosphere, sea and materials. Each shot gets the two closest in angle:
-
-| Shot | Approved frames |
-|---|---|
-| `shot07` (the lift) | shot06 frame 40 (wide, on station) + shotk1 frame 30 (strut and white water) |
-| `shot09` (the run) | shot06 frame 40 + shotk1 frame 30 |
-| `shotr2` (head-on) | shot06b frame 40 (close, moon in frame) + shotk1 frame 30 |
-| `shott1` (top-down) | shotc1 frame 30 (looking down on the deck) + shotk1 frame 30 |
-
+2. **Look.** One approved frame, the client's pick: frame 0 of the fal go-fast output from the first sequence (`public/seedance/look/approved_shot01_f0.jpg`). It sets the lighting, colour, atmosphere, sky and sea for every shot. The prompt says to take only the look from it, not the boat.
+   - The top-down shot (`shott1`) also gets a photoreal Marlin frame from above (`shotc1` frame 30) as @Image2, for the vessel's design only. With the go-fast frame alone, the model turned the Marlin into the go-fast, crew and cargo included.
 3. **Prompt.** `scripts/seedance_shots.py`, `prompt_clay`. It asks for:
    - **From the clay video:** exactly its camera movement, framing and the vessel's motion, frame for frame, and nothing else.
    - **From the approved frames:** their lighting, colour, atmosphere, sea and materials.
@@ -26,19 +19,29 @@
 
 **Preview of the inputs:** `review/v6.4/clay-method_preview.mp4`. For each shot it shows the Blender plate, the clay pass and the two approved frames.
 
-## Status
+## Result
 
-- The clay passes (120, 144, 42 and 55 frames) and the approved frames are done.
-- The edit is wired: the 04 Close cuts use `Plate`, and its strut and go-fast cuts already play the photoreal plates.
-- **Blocked:**
-  - **fal:** refuses every request with "User is locked. Reason: Exhausted balance. Top up your balance at fal.ai/dashboard/billing".
-  - **Higgsfield:** has Seedance 2.5 too, but one 5-second 1080p generation costs 80 credits and the balance is 17.
+**Review file:** `review/marlin-animatic-v6.4.mp4`. Photoreal from 0:00 to 0:29 (01–04).
+**Side-by-side (Blender, clay pass, photoreal):** `review/v6.4/blender-clay-photoreal.mp4`
 
-## When fal is topped up
+| Shot | Pick | Notes |
+|---|---|---|
+| `shot07`, the lift (03 Task) | seed 12 | Solved, after four failed rounds with the textured plate: real misty white water as Marlin lifts onto the foil, on the exact clay camera. Seed 11 was refused by fal's audio moderation. |
+| `shot09`, the run (04 Close) | seed 12 | Both seeds good. Seed 12 has more detail in the wet hull and the spray off the strut. |
+| `shotr2`, head-on (04 Close) | seed 12 | Both follow the approach exactly. Seed 12 has less moon glow. |
+| `shott1`, top-down (04 Close) | seed 14 | The rerun with the Marlin identity frame. Seed 13 copied that frame's angle instead of the clay camera. |
+
+04 Close's strut cuts (`shotk1`) and its "boat, unaware" cut (`shot01`) use the existing photoreal plates. The narration and mix are unchanged (the approved read).
+
+**Still Blender:** 05 Shadow onward, and the finale's SPRINT cuts, which reuse the 04 Close shots.
+
+## Rebuild
 
 ```bash
-python3 scripts/seedance_shots.py gen --seeds 11,12 --clay shot07 shot09 shotr2 shott1   # 8 generations, about 5 min
-python3 scripts/seedance_shots.py conform shot07 s11    # etc., for the picked seed of each shot
-# src/Root.tsx: PHOTO_V64 = {...PHOTO_V63, ...PHOTO_V64_PENDING}
+blender/render_clay.sh 07 09 r2 t1
+python3 scripts/seedance_shots.py gen --seeds 11,12 --clay shot07 shot09 shotr2 shott1
+python3 scripts/seedance_shots.py gen --seeds 13,14 --clay shott1      # with the Marlin identity frame
+python3 scripts/seedance_shots.py conform shot07 s12 && python3 scripts/seedance_shots.py conform shot09 s12
+python3 scripts/seedance_shots.py conform shotr2 s12 && python3 scripts/seedance_shots.py conform shott1 s14
 npx remotion render src/index.ts Marlin review/marlin-animatic-v6.4.mp4 --crf=17
 ```

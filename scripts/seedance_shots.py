@@ -51,23 +51,31 @@ SOFT = {'shot07': 5, 'shotk1': 4}
 SOFT_TXT = ("@Video1 is deliberately soft and blurred: take ONLY the camera, composition, timing and motion from it, and create every "
             "detail (the vessel, the water, the white water and spray) sharp and photographic, from @Image1 and @Image2.")
 # Round 5 / v6.4 on (the client's method, 30 Nov): @Video1 is the shot's untextured grey CLAY render (blender/render_clay.sh:
-# geometry, camera and motion only; no materials, sky, water effects or spray), and the images are frames of APPROVED photoreal
-# shots, for lighting, colour, atmosphere and materials. Nothing in the reference can be copied but the shot itself.
+# geometry, camera and motion only; no materials, sky, water effects or spray), and @Image1 is the client's approved frame (frame 0
+# of the fal go-fast output, shot 01) for lighting, colour, atmosphere and sea. Nothing in the references can be copied but the shot
+# itself and the look.
 LOOK_DIR = ROOT / 'public/seedance/look'
-CLAY_LOOK = {  # shot -> approved frames (closest in angle first)
-    'shot07': ['shot06_f40', 'shotk1_f30'], 'shot09': ['shot06_f40', 'shotk1_f30'],
-    'shotr2': ['shot06b_f40', 'shotk1_f30'], 'shott1': ['shotc1_f30', 'shotk1_f30'],
+CLAY_LOOK = {  # shot -> approved frames. The client's pick (30 Nov): frame 0 of the fal go-fast output (shot 01), for every shot.
+    shot: ['approved_shot01_f0'] for shot in ('shot07', 'shot09', 'shotr2', 'shott1')
 }
+# Top-down: with the go-fast frame alone the model turned Marlin into the go-fast (crew, cargo). A photoreal Marlin frame from
+# above (shotc1, v6.2) is added as @Image2, for the vessel's design only; the lighting still comes from @Image1.
+CLAY_LOOK['shott1'] = ['approved_shot01_f0', 'shotc1_f30']
+CLAY_ID = ("@Image2 shows the real Marlin from above: use it only for the vessel's design and materials; the lighting and the look "
+           "come from @Image1. There is no boat, no crew and no cargo in this shot: the only vessel is Marlin, the white shape in "
+           "@Video1.")
 CLAY_COMMON = ("Live-action shot. @Video1 is an untextured grey clay render of this shot: no materials, no lighting, no water effects. "
                "Copy EXACTLY its camera movement (position, lens, height, path, speed and timing), its framing and composition, and "
                "the position, motion and attitude of the vessel, frame for frame, as one continuous {secs}-second shot with no cuts. "
                "Take nothing else from it: nothing grey, clay-like or flat.")
-CLAY_REF = ("@Image1 and @Image2 are frames from approved shots of this film. Apply their lighting, colour, atmosphere, sea and "
-            "materials exactly: the same moonlit night, the same dark sea, the same real Marlin, with its matte dark-grey composite "
-            "hull with a wet sheen and fine panel lines, its satin-grey duct and propeller, no markings, no lights and no one on board. "
-            "Marlin is an uncrewed surface vessel: a long, low, rounded hull; a large ring-shaped duct at the stern with a "
-            "three-bladed propeller; a short mast with a crossbar and an antenna on the duct; a swept tail fin; and under the hull a "
-            "single thin, swept hydrofoil strut.")
+CLAY_REF = ("@Image1 is a frame from an approved shot of this film. Apply its lighting, colour, atmosphere, sky and sea exactly: the "
+            "same moonlit night, the same cool silver moonlight and glittering moon path, the same dark, heavy sea and the same "
+            "wet, silver highlights. Take only the look from @Image1: the boat in it does not appear in this shot. The vessel here is "
+            "Marlin, with the shape and motion of the vessel in @Video1: an uncrewed surface vessel with a long, low, rounded hull; "
+            "a large ring-shaped duct at the stern with a three-bladed propeller; a short mast with a crossbar and an antenna on the "
+            "duct; a swept tail fin; and under the hull a single thin, swept hydrofoil strut. Make it real: a matte dark-grey "
+            "composite hull with a wet sheen and fine panel lines, a satin-grey duct and propeller, no markings, no lights and no "
+            "one on board.")
 CLAY_SHOTS = {
     'shot07': "Marlin starts at rest on the dark sea, then accelerates hard: white water and spray burst from the stern and along "
               "the hull, the hull rises clear of the water onto its hydrofoil, and it runs fast out of frame to the right, leaving a "
@@ -111,7 +119,8 @@ SHOTS = {  # shot -> (name, shot description[, audio])
 
 def prompt_clay(shot):
     _, n = plate_info(shot)
-    return '\n\n'.join([CLAY_COMMON.format(secs=target(n) // 24), CLAY_REF, CLAY_SHOTS[shot], LOOK, AUDIO_RUN, CLEAN])
+    ident = [CLAY_ID] if len(CLAY_LOOK[shot]) > 1 else []
+    return '\n\n'.join([CLAY_COMMON.format(secs=target(n) // 24), CLAY_REF] + ident + [CLAY_SHOTS[shot], LOOK, AUDIO_RUN, CLEAN])
 
 
 def prompt(shot, soft=False):
@@ -156,7 +165,7 @@ def run(job):
     task = (dict(task='editing') if soft == 'edit' else
             dict(task='reference', duration=str(target(plate_info(shot)[1]) // 24), aspect_ratio='16:9'))
     if soft == 'clay':
-        images = [refs[f'look_{shot}_{i}'] for i in range(len(CLAY_LOOK[shot]))]
+        images = [refs[f"look_{shot}_{i}"] for i in range(len(CLAY_LOOK[shot]))]
     body = dict(prompt=prompt_clay(shot) if soft == 'clay' else prompt(shot, soft is True), video_urls=[refs[shot]], image_urls=images,
                 resolution='1080p', generate_audio=True, bitrate_mode='high', **task)
     req = urllib.request.Request(f'https://queue.fal.run/{ENDPOINT}', data=json.dumps(body).encode(), headers={**key(), 'Content-Type': 'application/json'})
